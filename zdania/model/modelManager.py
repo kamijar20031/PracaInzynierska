@@ -23,13 +23,23 @@ class OCRModelManager(ModelManager):
         print("Initialized OCR Model")
 
     @classmethod
-    def getTextFromImage(cls, image):
-        image = prepareImage(image)
-        image = image.to(cls.device)
+    def prepareImageBatches(cls, paths):
+        tensors = []
+        for path in paths:
+            img = prepareImage(path)
+            tensors.append(img)
+        batch = torch.cat(tensors, dim=0).to(cls.device)
+        return batch
+
+    @classmethod
+    def getTextFromImages(cls, images):
+        batch = cls.prepareImageBatches(images)
         with torch.no_grad():
-            output = cls.model(image)
-        prediction = output.argmax(dim=2)
-        prediction = prediction[0].cpu().numpy()
-        tokens = CTCDecode(prediction)
-        text = escape(decodeText(tokens, cls.decodeDict))
-        return text
+            output = cls.model(batch)
+            predictions = output.argmax(dim=2)
+            predictions = predictions.cpu().numpy()
+        texts = []
+        for prediction in predictions:
+            tokens = CTCDecode(prediction)
+            texts.append(escape(decodeText(tokens, cls.decodeDict)))
+        return texts

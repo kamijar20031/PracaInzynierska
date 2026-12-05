@@ -12,6 +12,7 @@ requires-python = ">=3.12.11"
 # Tutaj trzeba sobie samemu doinstalowac te pakiety, bo nie da sie ich zainstalowac niezaleznie od karty graficznej
 dependencies = [
     "aiohttp==3.14.3",
+    "anyascii==0.3.3",
     "beautifulsoup4==4.15.0",
     "click==8.5.0",
     "EbookLib==0.21",

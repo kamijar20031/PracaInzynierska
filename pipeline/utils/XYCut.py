@@ -69,9 +69,9 @@ def XYCut(e, width, height, gap):
                     r(group, starts[i], y0, ends[i], y1, True)
             return True
         else:
-            # Dojdzie do takiej sytuacji gdy np jest zbyt male rozgraniczenie
             if not start:
-                elements.sort(key=lambda e: e.coords[0+vertical])
+                # Jako reguła, lepiej sortować po Y niż po X
+                elements.sort(key=lambda e: e.coords[1])
                 results.extend(elements)
             return False
     if not r(e, 0, 0, width, height, False, True):

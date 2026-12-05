@@ -1,6 +1,7 @@
 from zdania.utils.consts import *
-from PIL import Image
+from PIL import Image, ImageEnhance
 import torchvision.transforms.functional as functional
+import numpy as np
 
 def CTCDecode(sequence, blank=0):
     decoded = []

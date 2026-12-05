@@ -4,20 +4,34 @@ from segmenty.UNet.inferenceUtils.masks import Classes
 import numpy as np
 from utils.bboxes import bboxSort, bboxCoverage
 
+def getCoordsFromBBoxSet(boxsets):
+    bboxes = []
+    for boxset in boxsets:
+        x0 = min(boxset, key=lambda box: box[0])[0]
+        y0 = min(boxset, key=lambda box: box[1])[1]
+        x1 = max(boxset, key=lambda box: box[2])[2]
+        y1 = max(boxset, key=lambda box: box[3])[3]
+        bboxes.append((x0, y0, x1, y1))
+    return bboxes
+
+
 def morphBboxes(boxes):
-    boxes.sort(key=bboxSort, reverse=True)
-    i = 0
-    while i < len(boxes):
-        biggest = boxes[i]
-        group = []
-        for box in boxes[i+1:]:
-            coverage = bboxCoverage(biggest, box)
-            if coverage>=0.8:
-                boxes.remove(box)
-            if coverage>0 and coverage<1:
-                print(f"{i}: {biggest} {box} : {coverage}")
-        i+=1
-    return boxes
+    groups = []
+    for box in boxes:
+        matching = []
+        for group in groups:
+            if any(bboxCoverage(box, other) >= 0.2 or bboxCoverage(other, box) >= 0.2 for other in group):
+                matching.append(group)
+        if not matching:
+            groups.append({box})
+        else:
+            merged = {box}
+            for group in matching:
+                merged.update(group)
+                groups.remove(group)
+            groups.append(merged)
+
+    return groups
 
 def extractElements(pred, res):
     texts = []
@@ -29,7 +43,7 @@ def extractElements(pred, res):
     label, features = ndimage.label(elements, structure=np.ones((3, 3), dtype=bool))
     objects = ndimage.find_objects(label)
     objects = [(x.start, y.start, x.stop, y.stop) for y,x in objects]
-    objects = morphBboxes(objects)
+    objects = getCoordsFromBBoxSet(morphBboxes(objects))
     for region in objects:
         if region is None:
             continue

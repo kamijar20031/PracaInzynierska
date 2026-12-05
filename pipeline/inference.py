@@ -9,18 +9,23 @@ from zdania.model.modelManager import OCRModelManager
 
 UNetModelManager.init("modelSegments.pt")
 OCRModelManager.init("modelOCR.pt", "vocab.pkl")
+batchSize = 16
 
 pages = []
 imgs = os.listdir("../pics")
 imgs.sort(key=naturalSort)
-for img in imgs:
-    print(f"NOW PROCESSING IMAGE: {img}")
-    pred = getPredictionMasks(f"../pics/{img}")
-    page = Page()
-    page.passData(f"../pics/{img}", pred)
-    page.processImage()
-    pages.append(page)
-    print("\n\n\n")
+imgs = imgs[:50]
+for i in range(0, len(imgs), batchSize):
+    batched = imgs[i:i+batchSize]
+    srcs = [f"../pics/{img}" for img in batched]
+    preds = getPredictionMasks(srcs)
+    for pred, img in zip(preds, batched):
+        print(f"NOW PROCESSING IMAGE: {img}")
+        page = Page()
+        page.passData(f"../pics/{img}", pred)
+        page.processImage()
+        pages.append(page)
+        print("\n\n\n")
 
 Document.init(pages)
 Document.process()

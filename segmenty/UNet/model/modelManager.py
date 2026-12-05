@@ -25,12 +25,20 @@ class UNetModelManager(ModelManager):
         print("Initialized UNet Model")
 
     @classmethod
-    def getTop3ImagePrediction(cls, src):
-        image = prepareImage(src)
-        image = image.to(cls.device)
+    def prepareImageBatches(cls, paths):
+        tensors = []
+        for path in paths:
+            img = prepareImage(path)
+            tensors.append(img)
+        batch = torch.cat(tensors, dim=0).to(cls.device)
+        return batch
+
+    @classmethod
+    def getBatchPredictions(cls, paths):
+        batch = cls.prepareImageBatches(paths)
         with torch.no_grad():
-            output = cls.model(image)
-        predLogitsT, predTopT = output.topk(3, dim=1)
-        predLogits = predLogitsT[0].cpu().numpy()
-        predTop = predTopT[0].cpu().numpy()
-        return predTop, predLogits
+            output = cls.model(batch)
+            predLogitsT, predTopT = output.topk(3, dim=1)
+            predLogitsBatch = predLogitsT.cpu().numpy()
+            predTopBatch = predTopT.cpu().numpy()
+        return predTopBatch, predLogitsBatch

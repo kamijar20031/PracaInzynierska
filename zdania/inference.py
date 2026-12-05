@@ -7,7 +7,13 @@ from PIL import Image
 OCRModelManager.init("model.pt", "vocab.pkl")
 imgs = os.listdir("pics")
 imgs.sort()
-for img in imgs:
-    image = Image.open(f"pics/{img}").convert("RGB")
-    text = OCRModelManager.getTextFromImage(image)
-    print(f"{img} --- {text}")
+batchSize = 16
+for i in range(0, len(imgs), batchSize):
+    batched = imgs[i:i+batchSize]
+    srcs = [f"pics/{img}" for img in batched]
+    images = []
+    for src in srcs:
+        images.append(Image.open(f"pics/{img}").convert("RGB"))
+    texts = OCRModelManager.getTextFromImages(images)
+    for img, text in zip(texts, batched):
+        print(f"{img} --- {text}")

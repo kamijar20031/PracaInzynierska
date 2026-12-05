@@ -48,22 +48,20 @@ class Masks:
 
 
 
-def getPredictionMasks(src):
-    predTop, predLogits = UNetModelManager.getTop3ImagePrediction(src)
-    Masks.passPred(predTop, predLogits)
-    Masks.addMaskF(Classes.TABLE,Classes.BACKGROUND,3)
-    Masks.addMaskF(Classes.FORMULA,Classes.BACKGROUND,3)
-    Masks.addMaskF(Classes.TEXT,Classes.BACKGROUND,2)
-    Masks.addMaskS(Classes.FORMULA,Classes.TEXT,Classes.BACKGROUND,2)
-    Masks.addMaskF(Classes.TITLE,Classes.BACKGROUND,2)
-    Masks.addMaskS(Classes.TEXT,Classes.TITLE,Classes.BACKGROUND,2)
-    Masks.addMaskS(Classes.TEXT,Classes.FORMULA,Classes.BACKGROUND,1.5)
-    # Masks.addMaskS(Classes.IMAGE,Classes.TABLE,Classes.BACKGROUND,1.5)
-    # Masks.addMaskS(Classes.IMAGE,Classes.TEXT,Classes.BACKGROUND,1.5)
-    Masks.addMaskF(Classes.TABLE,Classes.IMAGE,5)
-    Masks.addMaskF(Classes.IMAGE,Classes.FORMULA,3)
-    Masks.addMaskF(Classes.IMAGE,Classes.TEXT,2)
-    
-    pred = Masks.getModifiedPredictionMask()
-
-    return pred
+def getPredictionMasks(paths):
+    preds = []
+    predTopBatch, predLogitsBatch = UNetModelManager.getBatchPredictions(paths)
+    for predTop, predLogits in zip(predTopBatch, predLogitsBatch):
+        Masks.passPred(predTop, predLogits)
+        Masks.addMaskF(Classes.TABLE,Classes.BACKGROUND,3)
+        Masks.addMaskF(Classes.FORMULA,Classes.BACKGROUND,3)
+        Masks.addMaskF(Classes.TEXT,Classes.BACKGROUND,2)
+        Masks.addMaskS(Classes.FORMULA,Classes.TEXT,Classes.BACKGROUND,2)
+        Masks.addMaskF(Classes.TITLE,Classes.BACKGROUND,2)
+        Masks.addMaskS(Classes.TEXT,Classes.TITLE,Classes.BACKGROUND,2)
+        Masks.addMaskS(Classes.TEXT,Classes.FORMULA,Classes.BACKGROUND,1.5)
+        Masks.addMaskF(Classes.TABLE,Classes.IMAGE,5)
+        Masks.addMaskF(Classes.IMAGE,Classes.FORMULA,3)
+        Masks.addMaskF(Classes.IMAGE,Classes.TEXT,2)
+        preds.append(Masks.getModifiedPredictionMask())
+    return preds

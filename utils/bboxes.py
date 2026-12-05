@@ -1,6 +1,5 @@
 
 def bboxCoverage(bbox1, bbox2):
-    # bbox1 jest zawsze wiekszy niz bbox2
     xa0, ya0, xa1, ya1 = bbox1
     xb0, yb0, xb1, yb1 = bbox2
     wb, hb = xb1 - xb0, yb1 - yb0
