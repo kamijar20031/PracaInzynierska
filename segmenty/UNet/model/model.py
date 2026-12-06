@@ -6,7 +6,7 @@ from collections import defaultdict
 from PIL import Image
 import os
 import torchvision.transforms.functional as functional
-from consts import *
+from segmenty.UNet.consts import *
 
 classMap = {
     0: 0,       # BG

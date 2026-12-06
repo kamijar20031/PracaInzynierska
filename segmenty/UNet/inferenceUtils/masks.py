@@ -48,9 +48,9 @@ class Masks:
 
 
 
-def getPredictionMasks(paths):
+def getPredictionMasks(images):
     preds = []
-    predTopBatch, predLogitsBatch = UNetModelManager.getBatchPredictions(paths)
+    predTopBatch, predLogitsBatch = UNetModelManager.getBatchPredictions(images)
     for predTop, predLogits in zip(predTopBatch, predLogitsBatch):
         Masks.passPred(predTop, predLogits)
         Masks.addMaskF(Classes.TABLE,Classes.BACKGROUND,3)

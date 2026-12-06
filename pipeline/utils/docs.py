@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 from pipeline.utils.XYCut import *
 from anyascii import anyascii
+from utils.consts import *
 
 def createImageData(data, filename):
     buffer= BytesIO()
@@ -23,6 +24,8 @@ def addResponsiveImageVersions(data, sizes):
         copy.thumbnail((width, h), Image.Resampling.LANCZOS)
         variants.append(copy)
     return variants
+
+# Całość praktycznie do przepisania, zeby Document nie byl statycznym obiektem ani singletonem
 
 class DocPart:
     def __init__(self, data, coords):
@@ -123,6 +126,7 @@ class Document:
         cls.chapterName = None
         cls.chapNum = 0
         cls.chapters = []
+
     @classmethod
     def addImage(cls, image):
         cls.book.add_item(image)
@@ -159,7 +163,7 @@ class Document:
         if titles:
             title = "-".join(titles)
         cls.title = anyascii(title)
-        img = Image.open(firstPage.image["file"]).convert("RGB")
+        img = firstPage.image
         w, h = img.size
         element = DocImage(img, (0,0,w,h))
         buffer= BytesIO()
@@ -175,7 +179,7 @@ class Document:
             for segment in page.titles:
                 text = " ".join(segment["text"])
                 elements.append(DocTitle(text, segment["coords"], segment["prob"], cls.book))
-            img = Image.open(page.image["file"]).convert("RGB")
+            img = page.image
             for image in page.images:
                 crop = img.crop(image)
                 elements.append(DocImage(crop, image))
@@ -219,4 +223,6 @@ class Document:
         cls.book.add_item(epub.EpubNcx())
         cls.book.add_item(epub.EpubNav())
         cls.book.spine = ["nav", *cls.chapters]
-        epub.write_epub(f"{cls.title[:200]}.epub", cls.book)
+        filename = RESULT_FOLDER / f"{cls.title}.epub" 
+        epub.write_epub(filename, cls.book)
+        return filename

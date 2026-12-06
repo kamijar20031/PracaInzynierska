@@ -5,8 +5,7 @@ import torch
 from segmenty.UNet.consts import *
 from utils.modelManager import ModelManager
 
-def prepareImage(path):
-    image = Image.open(path).convert("RGB")
+def prepareImage(image):
     image = image.resize((SIZE, SIZE))
     image = 1.0 - functional.to_tensor(image)
     return image.unsqueeze(0)
@@ -20,7 +19,7 @@ class UNetModelManager(ModelManager):
         model = UNETBasedModel()
         model.to(cls.device)
         model.eval()
-        model.load_state_dict(torch.load(file))
+        model.load_state_dict(torch.load(file, map_location=cls.device))
         cls.model = model
         print("Initialized UNet Model")
 

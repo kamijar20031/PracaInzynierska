@@ -60,7 +60,7 @@ def lineOverlap(a, b):
 class Page:
     
     def mapYProfile(self):
-        yProfile = np.zeros(self.image["res"][1], dtype=np.float32)
+        yProfile = np.zeros(self.image.size[1], dtype=np.float32)
         for image in self.images:
             x, y, x1, y1 = image
             yProfile[y:y1]=1
@@ -73,33 +73,31 @@ class Page:
         for text in self.titles:
             x, y, x1, y1 = text["coords"]
             yProfile[y:y1]=1
-        normalized = np.interp(np.linspace(0,self.image["res"][1] - 1, 1000), np.arange(self.image["res"][1]), yProfile)
+        normalized = np.interp(np.linspace(0,self.image.size[1] - 1, 1000), np.arange(self.image.size[1]), yProfile)
         return normalized
 
     def passData(self, img, predictions):
         self.pred = predictions
-        with Image.open(img).convert("RGBA") as im:
-            self.image = {"file": img, "res": im.size}
+        self.image = img
         self.texts = []
         self.titles = []
         self.images = []
         self.formulas = []
     
     def extractElements(self):
-        texts, titles, formulas, images = extractElements(self.pred, self.image["res"])
+        texts, titles, formulas, images = extractElements(self.pred, self.image.size)
         self.images = images
         self.texts = texts
         self.titles = titles
         self.formulas = formulas
 
     def predictTextLines(self):
-        image = Image.open(self.image["file"]).convert("RGB")
         texts = [*self.texts, *self.titles]
         linesSizes = []
         linesToProcess = []
         textLines = []
         for segment in texts:
-            cropped = image.crop(segment["coords"])
+            cropped = self.image.crop(segment["coords"])
             lines = detectTextLines(cropped)
             lines = sortTextLines(lines)
             count = 0
@@ -126,7 +124,7 @@ class Page:
 
 
     def processImage(self):
-        self.pred = resizePred(self.image["res"], self.pred)
+        self.pred = resizePred(self.image.size, self.pred)
         self.extractElements()
         self.predictTextLines()
 

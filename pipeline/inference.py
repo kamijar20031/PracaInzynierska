@@ -6,28 +6,40 @@ from utils.others import naturalSort
 from pipeline.utils.docs import *
 from segmenty.UNet.model.modelManager import UNetModelManager
 from zdania.model.modelManager import OCRModelManager
+import pymupdf
 
-UNetModelManager.init("modelSegments.pt")
-OCRModelManager.init("modelOCR.pt", "vocab.pkl")
-batchSize = 16
+def getImagesFromFile(inputPath):
+    doc = pymupdf.open(f"{inputPath}")
+    images = []
+    for (i, page) in enumerate(doc):
+        pix = page.get_pixmap(dpi=150)
+        image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+        images.append(image)
+    return images
 
-pages = []
-imgs = os.listdir("../pics")
-imgs.sort(key=naturalSort)
-imgs = imgs[:50]
-for i in range(0, len(imgs), batchSize):
-    batched = imgs[i:i+batchSize]
-    srcs = [f"../pics/{img}" for img in batched]
-    preds = getPredictionMasks(srcs)
-    for pred, img in zip(preds, batched):
-        print(f"NOW PROCESSING IMAGE: {img}")
-        page = Page()
-        page.passData(f"../pics/{img}", pred)
-        page.processImage()
-        pages.append(page)
-        print("\n\n\n")
+class OCRPipeline:
 
-Document.init(pages)
-Document.process()
-Document.createEBook()
+    def __init__(self):
+        UNetModelManager.init(UNET_MODEL)
+        OCRModelManager.init(OCR_MODEL, VOCAB_FILE)
+
+    def process_pdf(self, inputPath, callback=None):
+        batchSize = 16
+        pages = []
+        imgs = getImagesFromFile(inputPath)
+        for i in range(0, len(imgs), batchSize):
+            batched = imgs[i:i+batchSize]
+            preds = getPredictionMasks(batched)
+            for j, (pred, img) in enumerate(zip(preds, batched)):
+                page = Page()
+                page.passData(img, pred)
+                page.processImage()
+                pages.append(page)
+                if callback:
+                    progress = int((i+j)/(len(imgs))*100)
+                    callback(progress)
+
+        Document.init(pages)
+        Document.process()
+        return Document.createEBook()
 
