@@ -11,6 +11,7 @@ from functools import singledispatchmethod
 from dataclasses import dataclass
 from numpy.typing import NDArray
 from pipeline.utils.page import Page
+from utils.messages import *
 
 def getPaginationLevels(profile: NDArray[np.float16]) -> tuple[float, float, float, float]:
     profile: NDArray[np.int8] = (profile>0.5).astype(np.int8)
@@ -148,11 +149,11 @@ class Document:
             profiles.append(page.mapYProfile())
         return np.mean(profiles, axis=0).astype(np.float16)
 
-    def process(self):
+    def process(self, callback):
         profile = self.getProfiles(50)
         headerStart, headerEnd, footerStart, footerEnd = getPaginationLevels(profile)
         self.parser.parseFirstPage(self.pages[0])
-        for page in self.pages[1:]:
+        for i, page in enumerate(self.pages[1:]):
             elements: list[DocElement] = []
             for segment in page.texts:
                 text = " ".join(segment["text"])
@@ -181,6 +182,10 @@ class Document:
                 if (headDist<0.03 or footDist<0.03 or insideHead or insideFoot):
                     continue
                 self.parser.addToPage(el)
+            if callback:
+                progress = i/(len(self.pages)-1)
+                msg = Message(MessageTypes.ProcessingEpub, progress)
+                callback(msg)
     
     def createEBook(self) -> str:
         filename = self.parser.prepareEPUBFile()

@@ -4,6 +4,8 @@ const form = document.querySelector("#upload");
 const fileInput = document.querySelector("#pdf");
 const submitButton = document.querySelector("#submit");
 const statusElement = document.querySelector("#status");
+const statusImg = document.querySelector("#statusImg");
+const statusMsgs = ["Jeszcze nie zaczęto procesowania", "Ładowanie pliku PDF", "Procesowanie stron", "Łączenie elementów", "Zapisywanie książki"]
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -18,6 +20,7 @@ form.addEventListener("submit", async (event) => {
         if (!response.ok) 
             throw new Error(data.detail);
         pollJob(data.job_id);
+        statusImg.innerHTML = `<img src='kitte.gif'></img>`
     }
     catch (error) 
     {
@@ -34,19 +37,21 @@ async function pollJob(jobId)
         const job = await response.json();
         if (!response.ok)
             throw new Error(job.detail);
-        statusElement.innerHTML = `Test ${job.job_id}: ${job.status}` + (job.progress != null ? ` (${job.progress}%)` : "aaaa");
+        statusElement.innerHTML = `Test ${job.job_id}: ${job.status}` + statusMsgs[job.step] + (job.progress != null ? ` (${job.progress*100}%) - ` : "aaaa");
         if (job.status == "completed") 
         {
             const link = document.createElement("a");
             link.href = `${API}/jobs/${job.job_id}/download`;
             link.innerHTML = "Pobierz";
             statusElement.append(document.createElement("br"), link);
+            statusImg.innerHTML = "";
             return;
         }
 
         if (job.status === "failed") 
         {
             statusElement.innerHTML = job.error;
+            statusImg.innerHTML = ""
             return;
         }
 

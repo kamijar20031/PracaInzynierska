@@ -7,14 +7,19 @@ from pipeline.utils.docs import *
 from segmenty.UNet.model.modelManager import UNetModelManager
 from zdania.model.modelManager import OCRModelManager
 import pymupdf
+from utils.messages import *
 
-def getImagesFromFile(inputPath):
+def getImagesFromFile(inputPath, callback):
     doc = pymupdf.open(f"{inputPath}")
     images = []
     for (i, page) in enumerate(doc):
         pix = page.get_pixmap(dpi=150)
         image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
         images.append(image)
+        if callback:
+            progress = i/len(doc)
+            msg = Message(MessageTypes.LoadingPDF, progress)
+            callback(msg)
     return images
 
 class OCRPipeline:
@@ -23,10 +28,10 @@ class OCRPipeline:
         UNetModelManager.init(UNET_MODEL)
         OCRModelManager.init(OCR_MODEL, VOCAB_FILE)
 
-    def process_pdf(self, inputPath, callback=None):
+    def process_pdf(self, inputPath: Path, callback=None):
         batchSize = 16
         pages = []
-        imgs = getImagesFromFile(inputPath)
+        imgs = getImagesFromFile(inputPath, callback)
         for i in range(0, len(imgs), batchSize):
             batched = imgs[i:i+batchSize]
             preds = getPredictionMasks(batched)
@@ -36,9 +41,13 @@ class OCRPipeline:
                 page.processImage()
                 pages.append(page)
                 if callback:
-                    progress = int((i+j)/(len(imgs))*100)
-                    callback(progress)
+                    progress = (i+j)/(len(imgs))
+                    msg = Message(MessageTypes.ParsingPages, progress)
+                    callback(msg)
         document = Document(pages)
-        document.process()
+        document.process(callback)
+        if callback:
+            msg = Message(MessageTypes.SavingEpub, 0)
+            callback(msg)
         return document.createEBook()
 

@@ -1,0 +1,71 @@
+body {
+  background-color: #101010;
+  color: #FEFEFE;
+  font-family: monospace;
+  user-select: none;
+}
+
+.container
+{
+    background-color: #161616;
+    border: dashed 2px gray;
+    width:80vw;
+    height:70vh;
+    margin:auto;
+    margin-top:5rem;
+    border-radius: 1rem;
+}
+
+.container * 
+{
+    margin: auto;
+    margin-top: 1rem;
+    overflow-wrap: anywhere;
+}
+
+h1:first-child
+{
+    margin-bottom: 2rem;
+}
+
+p
+{
+    font-size: 1rem;
+    text-align: center;
+}
+
+h1 
+{
+    font-size: 3rem;
+    text-align: center;
+}
+
+#status
+{
+    text-align: center;
+}
+
+#statusImg
+{
+    width:fit-content;
+}
+
+button 
+{
+    display: block;
+    font-family: monospace;
+}
+input
+{
+    max-width: 50vw;
+    display: flex;
+    font-family: monospace;
+    overflow-wrap: anywhere;
+}
+img
+{
+    border: gray dotted 2px;
+    margin:auto;
+    border-radius: 2rem;
+    height:30vh;
+}

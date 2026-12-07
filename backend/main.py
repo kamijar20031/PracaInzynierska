@@ -52,7 +52,7 @@ def get_job(job_id: str):
     job = app.state.jobs.get(job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Nie znaleziono zadania")
-    return {"job_id": job.id, "status": job.status, "progress": job.progress, "error": job.error}
+    return {"job_id": job.id, "status": job.status, "progress": job.progress, "error": job.error, "step": job.step.value}
 
 
 @app.get("/jobs/{job_id}/download")

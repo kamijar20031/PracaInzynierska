@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 from threading import Lock
+from utils.messages import *
 
 @dataclass
 class Job:
@@ -9,7 +10,8 @@ class Job:
     inputPath: Path
     outputPath: Path | None = None
     status: str = "queued"
-    progress: int = 0
+    step: MessageTypes = MessageTypes.NotStarted
+    progress: float = 0
     error: str | None = None
 
 class JobManager:

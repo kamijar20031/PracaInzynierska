@@ -37,8 +37,8 @@ class OCRWorker:
             return
         self.jobs.update(job_id, status="processing")
         try:
-            outputPath = self.pipeline.process_pdf(inputPath=job.inputPath, callback=lambda progress: (self.jobs.update(job_id, progress=progress)))
-            self.jobs.update(job_id, status="completed", outputPath=outputPath, progress=100)
+            outputPath = self.pipeline.process_pdf(inputPath=job.inputPath, callback=lambda msg: (self.jobs.update(job_id, progress=msg.progress, step=msg.messageType)))
+            self.jobs.update(job_id, status="completed", outputPath=outputPath, progress=1)
         except Exception as exc:
             traceback.print_exc()
             self.jobs.update(job_id, status="failed", error=str(exc))
