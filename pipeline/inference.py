@@ -38,8 +38,7 @@ class OCRPipeline:
                 if callback:
                     progress = int((i+j)/(len(imgs))*100)
                     callback(progress)
-
-        Document.init(pages)
-        Document.process()
-        return Document.createEBook()
+        document = Document(pages)
+        document.process()
+        return document.createEBook()
 

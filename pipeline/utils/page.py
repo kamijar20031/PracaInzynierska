@@ -5,6 +5,7 @@ import random
 import cv2
 from segmenty.UNet.inferenceUtils.others import resizePred
 from segmenty.UNet.inferenceUtils.postprocessing import *
+from numpy.typing import NDArray
 
 def detectTextLines(crop):
     gray = np.array(crop.convert("L"))
@@ -59,8 +60,8 @@ def lineOverlap(a, b):
 
 class Page:
     
-    def mapYProfile(self):
-        yProfile = np.zeros(self.image.size[1], dtype=np.float32)
+    def mapYProfile(self) -> NDArray[np.int8]:
+        yProfile = np.zeros(self.image.size[1], dtype=np.int8)
         for image in self.images:
             x, y, x1, y1 = image
             yProfile[y:y1]=1
@@ -73,7 +74,7 @@ class Page:
         for text in self.titles:
             x, y, x1, y1 = text["coords"]
             yProfile[y:y1]=1
-        normalized = np.interp(np.linspace(0,self.image.size[1] - 1, 1000), np.arange(self.image.size[1]), yProfile)
+        normalized = (np.interp(np.linspace(0,self.image.size[1] - 1, 1000), np.arange(self.image.size[1]), yProfile) >= 0.5).astype(np.int8)
         return normalized
 
     def passData(self, img, predictions):

@@ -7,187 +7,167 @@ import numpy as np
 from pipeline.utils.XYCut import *
 from anyascii import anyascii
 from utils.consts import *
+from functools import singledispatchmethod
+from dataclasses import dataclass
+from numpy.typing import NDArray
+from pipeline.utils.page import Page
 
-def createImageData(data, filename):
-    buffer= BytesIO()
-    data.save(buffer, format="PNG")
-    image = epub.EpubImage(uid=f"Obraz-{filename}", file_name=f"Images/{filename}", media_type="image/png", content=buffer.getvalue())
-    Document.addImage(image)
+def getPaginationLevels(profile: NDArray[np.float16]) -> tuple[float, float, float, float]:
+    profile: NDArray[np.int8] = (profile>0.5).astype(np.int8)
+    edges: NDArray[np.int8] = np.diff(np.pad(profile, (1,1), constant_values=False))
+    headerStart: float = np.where(edges==1)[0][0]/1000
+    headerEnd: float = np.where(edges==-1)[0][0]/1000
+    footerStart: float = np.where(edges==1)[0][-1]/1000
+    footerEnd: float = np.where(edges==-1)[0][-1]/1000
+    if headerEnd>0.1:
+        headerStart = 0
+        headerEnd = 0
+    if footerStart<0.9:
+        footerStart = 0
+        footerEnd = 0
+    return headerStart, headerEnd, footerStart, footerEnd
 
-def addResponsiveImageVersions(data, sizes):
-    variants = []
-    w,h = data.size
-    for width in sizes:
-        if w<width:
-            break
-        copy = data.copy()
-        copy.thumbnail((width, h), Image.Resampling.LANCZOS)
-        variants.append(copy)
-    return variants
+def createImageBuffer(data: Image.Image) -> BytesIO:
+    buffer = BytesIO()
+    data.save(buffer, format='JPEG')
+    return buffer
 
-# Całość praktycznie do przepisania, zeby Document nie byl statycznym obiektem ani singletonem
+def getResizedImage(img: Image.Image):
+    minSize = 512
+    w, h = img.size
+    smallest = min(w, minSize)
+    if smallest!=w:
+        img.thumbnail((smallest, h), Image.Resampling.LANCZOS)
 
-class DocPart:
-    def __init__(self, data, coords):
-        self.data = data
-        self.coords = coords
-        
-    def __str__(self):
-        return f"Coords: {self.coords}"
+@dataclass
+class DocElement:
+    docType: DocType
+    coords: tuple
+    data: object
+    
+class EpubParser:
+    def __init__(self):
+        self.book: epub.EpubBook = epub.EpubBook()
+        self.title: str = ""
+        self.parts: list[str] = []
+        self.chapters: list[epub.EpubHTML] = []
+        self.chapterName: str | None = None
+        self.count: dict[str, int] = {"image": 0, "formula": 0}
 
+    # To wyglada zle, ale probowalem z duck typing z osobnymi klasami i wtedy dokumenty byly sprzezone z parserem, co nie jest dobre
+    def addToPage(self, element: DocElement):
+        value: None | str = None
+        match element.docType:
+            case DocType.TITLE:
+                value = self.processTitle(element)
+            case DocType.TEXT:
+                value = self.processText(element)
+            case DocType.IMAGE:
+                value = self.processImage(element, "image")
+            case DocType.FORMULA:
+                value = self.processImage(element, "formula")
+            case _:
+                value = None
+        if value is not None:
+            self.parts.append(value)
 
-class DocImage(DocPart):
-    num=0
-    def __init__(self, data, coords):
-        super().__init__(data, coords)
-        self.type="image"
-    def __repr__(self):
-        return f"Image: {super().__str__()}"
+    def passImageToEpub(self, buffer: BytesIO, filename: str):
+        image = epub.EpubImage(uid=f"Obraz-{filename}", file_name=f"Images/{filename}", media_type="image/jpeg", content=buffer.getvalue())
+        self.book.add_item(image)
 
-    def addToPage(self):
-        DocImage.num+=1
-        minSize = 512
-        w, h = self.data.size
-        smallest = min(w, minSize)
-        base = f"image-{uuid.uuid4().hex}"
-        name = f"{base}-{smallest}.png"
-        if smallest!=w:
-            self.data.thumbnail((smallest, h), Image.Resampling.LANCZOS)
-        createImageData(self.data, name)
+    def compileChapter(self, newName: str | None=None, force: bool=False):
+        if force and self.chapterName is None:
+            self.chapterName = "No titles"
+        if self.chapterName is not None:
+            if not self.parts:
+                return
+            chapter: epub.EpubHTML = epub.EpubHtml(title=self.chapterName, file_name=f"Text/chapter{len(self.chapters)+1}.xhtml")
+            chapter.content = "".join(self.parts)
+            self.book.add_item(chapter)
+            self.chapters.append(chapter)
+            self.parts = []
+        self.chapterName = newName
 
-        return f"<img src='../Images/{name}'  alt='Obraz {DocImage.num}' sizes='100vw'/>"
-
-
-class DocFormula(DocPart):
-    num=1
-    def __init__(self, data, coords):
-        super().__init__(data, coords)
-        self.type="formula"
-    def __repr__(self):
-        return f"Image: {super().__str__()}"
-
-    def addToPage(self):
-        DocFormula.num+=1
-        sizes = [512,768,1024]
-        w = self.data.size[0]
-        variants = addResponsiveImageVersions(self.data, sizes)
-        base = f"formula-{uuid.uuid4().hex}"
-        for i, variant in enumerate(variants):
-            name = f"{base}-{sizes[i]}.png"
-            createImageData(variant, name)
-        smallest = min(w, sizes[0])
-        if smallest==w:
-            name = f"{base}-{w}.png"
-            createImageData(self.data, name)
-        srcset = ""
-        if len(variants)!=0:
-            srcset = ", ".join([f"../Images/{base}-{width}.png {width}w" for width in sizes[:len(variants)]])
-            srcset = f"srcset='{srcset}'"
-        return f"<img src='../Images/{base}-{smallest}.png'  alt='Wzór {DocFormula.num}' {srcset} sizes='100vw'/>"
-
-
-
-
-class DocText(DocPart):
-    def __init__(self, data, coords):
-        super().__init__(data, coords)
-        self.type="text"
-    def __repr__(self):
-        return f"Text: {super().__str__()}"
-
-    def addToPage(self):
-        return f"<p>{self.data}</p>"
-
-class DocTitle(DocPart):
-    def __init__(self, data, coords, prob, book):
-        super().__init__(data, coords)
-        self.type="title"
-        self.prob=prob
-        self.book=book
-
-    def __repr__(self):
-        return f"Title: {super().__str__()}"
-
-    def addToPage(self):
-        text = self.data.strip()
-        if text and text!="":
-            if self.prob>0.8:
-                Document.compileChapter(text)
-                return f"<h1>{text}</h1>"
-        return f"<h2>{text}</h2>"
-
-class Document:
-    @classmethod
-    def init(cls, pages):
-        cls.pages = pages
-        cls.parts = []
-        cls.book = epub.EpubBook()
-        cls.title = ""
-        cls.chapterName = None
-        cls.chapNum = 0
-        cls.chapters = []
-
-    @classmethod
-    def addImage(cls, image):
-        cls.book.add_item(image)
-
-    @classmethod
-    def getProfiles(cls, num):
-        profiles = []
-        num = min(len(cls.pages)-1, num)
-        for page in cls.pages[:num]:
-            profiles.append(page.mapYProfile())
-        return np.mean(profiles, axis=0)
-
-    @classmethod
-    def process(cls):
-        profile = cls.getProfiles(50)
-        profile = (profile>0.5).astype(np.int8)
-        edges = np.diff(np.pad(profile, (1,1), constant_values=False))
-        headerStart = np.where(edges==1)[0][0]/1000
-        headerEnd = np.where(edges==-1)[0][0]/1000
-        footerStart = np.where(edges==1)[0][-1]/1000
-        footerEnd = np.where(edges==-1)[0][-1]/1000
-        if headerEnd>0.1:
-            headerStart = 0
-            headerEnd = 0
-        if footerStart<0.9:
-            footerStart = 0
-            footerEnd = 0
-        firstPage = cls.pages[0]
+    def parseFirstPage(self, firstPage: Page):
         title = "NoTitle"
-        titles = []
+        titles: list[str] = []
         for segment in firstPage.titles:
             text = " ".join(segment["text"])
             titles.append(text)
         if titles:
             title = "-".join(titles)
-        cls.title = anyascii(title)
-        img = firstPage.image
-        w, h = img.size
-        element = DocImage(img, (0,0,w,h))
-        buffer= BytesIO()
-        img.save(buffer, format="PNG")
-        cls.book.set_cover("Images/cover.jpg", buffer.getvalue())
-        cls.parts.append(element.addToPage())
-        for page in cls.pages[1:]:
-            elements = []
-            # Moze pozniej mozna dodac jakas bardziej skomplikowana logike łączenia linijek
+        self.title = anyascii(title)
+        img: Image.Image = firstPage.image
+        getResizedImage(img)
+        buffer = createImageBuffer(img)
+        self.book.set_cover("Images/cover.jpeg", buffer.getvalue())
+        self.parts.append(self.processImageMeta("cover.jpeg", "image"))
+
+    def processTitle(self, element: DocElement) -> str:
+        text = element.data["text"].strip()
+        if text and text!="":
+            if element.data["prob"]>0.8:
+                self.compileChapter(text)
+                return f"<h1>{text}</h1>"
+            return f"<h2>{text}</h2>"
+
+    def processText(self, element: DocElement) -> str:
+        return f"<p>{element.data}</p>"
+
+    def processImageMeta(self, filename: str, name: str) -> str:
+        self.count[name]+=1
+        return f"<img src='../Images/{filename}'  alt='{name} {self.count[name]}' sizes='100vw'/>"
+
+    def processImage(self, element: DocElement, name: str) -> str:
+        image: Image.Image = element.data
+        getResizedImage(image)
+        filename = f"image-{uuid.uuid4().hex}.jpeg"
+        buffer = createImageBuffer(image)
+        self.passImageToEpub(buffer, filename)
+        return self.processImageMeta(filename, name)
+    
+    def prepareEPUBFile(self) -> str:
+        self.compileChapter(force=True)
+        self.book.toc = tuple(self.chapters)
+        self.book.add_item(epub.EpubNcx())
+        self.book.add_item(epub.EpubNav())
+        self.book.spine = ["nav", *self.chapters]
+        filename: str = RESULT_FOLDER / f"{self.title}.epub" 
+        epub.write_epub(filename, self.book)
+        return filename
+
+class Document:
+    def __init__(self, pages):
+        self.pages: list[Page] = pages
+        self.parser = EpubParser()
+
+    def getProfiles(self, num: int) -> NDArray[np.float16]:
+        profiles: list[NDArray[np.int8]] = []
+        num = min(len(self.pages)-1, num)
+        for page in self.pages[:num]:
+            profiles.append(page.mapYProfile())
+        return np.mean(profiles, axis=0).astype(np.float16)
+
+    def process(self):
+        profile = self.getProfiles(50)
+        headerStart, headerEnd, footerStart, footerEnd = getPaginationLevels(profile)
+        self.parser.parseFirstPage(self.pages[0])
+        for page in self.pages[1:]:
+            elements: list[DocElement] = []
             for segment in page.texts:
                 text = " ".join(segment["text"])
-                elements.append(DocText(text, segment["coords"]))
+                elements.append(DocElement(DocType.TEXT, segment["coords"], text))
             for segment in page.titles:
                 text = " ".join(segment["text"])
-                elements.append(DocTitle(text, segment["coords"], segment["prob"], cls.book))
+                elements.append(DocElement(DocType.TITLE, segment["coords"], {"text":text, "prob": segment["prob"]}))
             img = page.image
-            for image in page.images:
-                crop = img.crop(image)
-                elements.append(DocImage(crop, image))
-            for formula in page.formulas:
-                crop = img.crop(formula)
-                elements.append(DocFormula(crop, formula))
+            for coords in page.images:
+                crop = img.crop(coords)
+                elements.append(DocElement(DocType.IMAGE, coords, crop))
+            for coords in page.formulas:
+                crop = img.crop(coords)
+                elements.append(DocElement(DocType.FORMULA, coords, crop))
             w, h = img.size
-            
             temp = elements
             elements = XYCut(elements, w, h,  1)
             for el in elements:
@@ -200,29 +180,8 @@ class Document:
                 insideFoot = middle>=footerStart and middle<=footerEnd
                 if (headDist<0.03 or footDist<0.03 or insideHead or insideFoot):
                     continue
-                element = el.addToPage()
-                cls.parts.append(element)
+                self.parser.addToPage(el)
     
-    @classmethod
-    def compileChapter(cls, newName=None):
-        if cls.chapNum != 0:
-            if not cls.parts:
-                return
-            chapter = epub.EpubHtml(title=cls.chapterName, file_name=f"Text/chapter{cls.chapNum}.xhtml")
-            chapter.content = "".join(cls.parts)
-            cls.book.add_item(chapter)
-            cls.chapters.append(chapter)
-            cls.parts = []
-        cls.chapNum+=1
-        cls.chapterName = newName
-
-    @classmethod
-    def createEBook(cls):
-        cls.compileChapter()
-        cls.book.toc = tuple(cls.chapters)
-        cls.book.add_item(epub.EpubNcx())
-        cls.book.add_item(epub.EpubNav())
-        cls.book.spine = ["nav", *cls.chapters]
-        filename = RESULT_FOLDER / f"{cls.title}.epub" 
-        epub.write_epub(filename, cls.book)
+    def createEBook(self) -> str:
+        filename = self.parser.prepareEPUBFile()
         return filename
