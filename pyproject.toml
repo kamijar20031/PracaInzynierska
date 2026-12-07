@@ -38,11 +38,5 @@ dependencies = [
     "xxhash==4.0.1",
 ]
 
-[project.optional-dependencies]
-dev = [
-    "pytest",
-    "ruff",
-]
-
 [tool.setuptools.packages.find]
 where = ["."]
