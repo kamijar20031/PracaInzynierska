@@ -9,6 +9,11 @@ from utils.consts import *
 from uuid import uuid4
 import os
 
+if not os.path.exists(UPLOAD_FOLDER):
+    os.mkdir(UPLOAD_FOLDER)
+if not os.path.exists(RESULT_FOLDER):
+    os.mkdir(RESULT_FOLDER)
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     jobs = JobManager()
