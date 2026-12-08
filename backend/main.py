@@ -73,5 +73,5 @@ def download_result(job_id: str):
     if job.filename!="NoTitle.epub":
         filename = job.filename
     else:
-        filename = job.origFilename
+        filename = f"{job.origFilename[:-3]}.epub"
     return FileResponse(path=job.outputPath, media_type="application/epub+zip", filename=filename)
