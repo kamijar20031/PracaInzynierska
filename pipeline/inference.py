@@ -1,6 +1,6 @@
 import os 
 from pipeline.consts import *
-from segmenty.UNet.inferenceUtils.masks import Classes, Masks, getPredictionMasks
+from segmenty.UNet.inferenceUtils.masks import getPredictionMasks
 from pipeline.utils.page import Page
 from utils.others import naturalSort
 from pipeline.utils.docs import *
@@ -28,7 +28,7 @@ class OCRPipeline:
         UNetModelManager.init(UNET_MODEL)
         OCRModelManager.init(OCR_MODEL, VOCAB_FILE)
 
-    def process_pdf(self, inputPath: Path, callback=None):
+    def process(self, inputPath: Path, outputPath: Path,  callback=None):
         batchSize = 16
         pages = []
         imgs = getImagesFromFile(inputPath, callback)
@@ -44,7 +44,7 @@ class OCRPipeline:
                     progress = (i+j)/(len(imgs))
                     msg = Message(MessageTypes.ParsingPages, progress)
                     callback(msg)
-        document = Document(pages)
+        document = Document(pages, outputPath)
         document.process(callback)
         if callback:
             msg = Message(MessageTypes.SavingEpub, 0)

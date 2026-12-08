@@ -39,10 +39,11 @@ def create_job(file: UploadFile = File(...)):
     worker = app.state.worker
     job_id = str(uuid4())
     inputPath = UPLOAD_FOLDER / f"{job_id}.pdf"
+    outputPath = RESULT_FOLDER / f"{job_id}.epub"
     with inputPath.open("wb") as destination:
         while chunk := file.file.read(1024 * 1024):
             destination.write(chunk)
-    job = jobs.create(inputPath)
+    job = jobs.create(inputPath, outputPath)
     worker.submit(job.id)
     return {"job_id": job.id, "status": job.status}
 
@@ -64,5 +65,5 @@ def download_result(job_id: str):
         raise HTTPException(status_code=409,detail="Konwersja nie została jeszcze zakończona")
     if not job.outputPath or not job.outputPath.exists():
         raise HTTPException(status_code=404,detail="Plik wynikowy nie istnieje")
-    filename = os.path.basename(job.outputPath)
+    filename = job.filename
     return FileResponse(path=job.outputPath, media_type="application/epub+zip", filename=filename)

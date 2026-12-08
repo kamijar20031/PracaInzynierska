@@ -8,7 +8,7 @@ from consts import *
 import numpy as np
 from scipy import ndimage
 from collections import defaultdict
-from segmenty.UNet.inferenceUtils.masks import Classes, Masks, getPredictionMasks
+from segmenty.UNet.inferenceUtils.masks import getPredictionMasks
 from segmenty.UNet.model.modelManager import UNetModelManager
 from segmenty.UNet.inferenceUtils.others import resizePred
 from segmenty.UNet.inferenceUtils.postprocessing import *
@@ -23,7 +23,10 @@ imgs = imgs[:60]
 for i in range(0, len(imgs), batchSize):
     batched = imgs[i:i+batchSize]
     srcs = [f"../../pics/{img}" for img in batched]
-    preds = getPredictionMasks(srcs)
+    images = []
+    for file in srcs:
+        images.append(Image.open(file).convert("RGB"))
+    preds = getPredictionMasks(images)
     colors = np.array([
         [255,255,255],  # BG
         [255,0,0],      # TEXT

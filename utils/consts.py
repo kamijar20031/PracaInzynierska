@@ -6,7 +6,8 @@ UPLOAD_FOLDER = PROJECT_ROOT / "backend" / "uploads"
 RESULT_FOLDER = PROJECT_ROOT / "backend" / "results"
 
 class DocType(Enum):
-    TEXT = 0
-    TITLE = 1
-    IMAGE = 2
-    FORMULA = 3
+    BACKGROUND = 0
+    TEXT = 1
+    FORMULA = 2
+    IMAGE = 3
+    TITLE = 4

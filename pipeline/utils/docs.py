@@ -127,20 +127,21 @@ class EpubParser:
         self.passImageToEpub(buffer, filename)
         return self.processImageMeta(filename, name)
     
-    def prepareEPUBFile(self) -> str:
+    def prepareEPUBFile(self, outputPath: Path) -> str:
         self.compileChapter(force=True)
         self.book.toc = tuple(self.chapters)
         self.book.add_item(epub.EpubNcx())
         self.book.add_item(epub.EpubNav())
         self.book.spine = ["nav", *self.chapters]
-        filename: str = RESULT_FOLDER / f"{self.title}.epub" 
-        epub.write_epub(filename, self.book)
+        filename: str = f"{self.title}.epub" 
+        epub.write_epub(outputPath, self.book)
         return filename
 
 class Document:
-    def __init__(self, pages):
+    def __init__(self, pages, outputPath: Path):
         self.pages: list[Page] = pages
         self.parser = EpubParser()
+        self.outputPath = outputPath
 
     def getProfiles(self, num: int) -> NDArray[np.float16]:
         profiles: list[NDArray[np.int8]] = []
@@ -188,5 +189,5 @@ class Document:
                 callback(msg)
     
     def createEBook(self) -> str:
-        filename = self.parser.prepareEPUBFile()
+        filename = self.parser.prepareEPUBFile(self.outputPath)
         return filename

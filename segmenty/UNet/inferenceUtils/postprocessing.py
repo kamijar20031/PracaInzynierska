@@ -1,6 +1,6 @@
 from segmenty.UNet.consts import *
 from scipy import ndimage
-from segmenty.UNet.inferenceUtils.masks import Classes
+from segmenty.UNet.inferenceUtils.masks import DocType
 import numpy as np
 from utils.bboxes import bboxSort, bboxCoverage
 
@@ -39,7 +39,7 @@ def extractElements(pred, res):
     formulas = []
     images = []
     w, h = res
-    elements = (pred!=Classes.BACKGROUND.value)
+    elements = (pred!=DocType.BACKGROUND.value)
     label, features = ndimage.label(elements, structure=np.ones((3, 3), dtype=bool))
     objects = ndimage.find_objects(label)
     objects = [(x.start, y.start, x.stop, y.stop) for y,x in objects]

@@ -5,7 +5,7 @@ const fileInput = document.querySelector("#pdf");
 const submitButton = document.querySelector("#submit");
 const statusElement = document.querySelector("#status");
 const statusImg = document.querySelector("#statusImg");
-const statusMsgs = ["Jeszcze nie zaczęto procesowania", "Ładowanie pliku PDF", "Procesowanie stron", "Łączenie elementów", "Zapisywanie książki"]
+const statusMsgs = ["Jeszcze nie zaczęto procesowania", "Ładowanie pliku PDF", "Procesowanie stron", "Łączenie elementów", "Zapisywanie książki"];
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -37,12 +37,14 @@ async function pollJob(jobId)
         const job = await response.json();
         if (!response.ok)
             throw new Error(job.detail);
-        statusElement.innerHTML = `Test ${job.job_id}: ${job.status}` + statusMsgs[job.step] + (job.progress != null ? ` (${job.progress*100}%) - ` : "aaaa");
+        let progress = job.progress != null ? Math.floor(job.progress*100) : 0
+        statusElement.innerHTML = `Etap ${job.step} z ${statusMsgs.length-1} ${statusMsgs[job.step]}...<div id="statusBar"><div id="barFill" style='width:${progress}%;'></div></div>`
         if (job.status == "completed") 
         {
+            statusElement.innerHTML = "Zakończono!" + `<div id="statusBar"><div id="barFill" style='width:100%%;'></div></div>`
             const link = document.createElement("a");
             link.href = `${API}/jobs/${job.job_id}/download`;
-            link.innerHTML = "Pobierz";
+            link.innerHTML = "<button>Pobierz</button>";
             statusElement.append(document.createElement("br"), link);
             statusImg.innerHTML = "";
             return;
@@ -51,7 +53,7 @@ async function pollJob(jobId)
         if (job.status === "failed") 
         {
             statusElement.innerHTML = job.error;
-            statusImg.innerHTML = ""
+            statusImg.innerHTML = "";
             return;
         }
 

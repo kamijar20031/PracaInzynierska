@@ -1,71 +1,187 @@
-body {
-  background-color: #101010;
-  color: #FEFEFE;
-  font-family: monospace;
-  user-select: none;
+body 
+{
+    background: #101010;
+    color: #FEFEFE;
+    font-family: monospace;
+    user-select: none;
+    margin: 0;
 }
 
-.container
+#container
 {
-    background-color: #161616;
+    background-color: #6b6a6a30;
     border: dashed 2px gray;
     width:80vw;
-    height:70vh;
+    height:80vh;
     margin:auto;
     margin-top:5rem;
     border-radius: 1rem;
 }
 
-.container * 
+#container * 
 {
-    margin: auto;
-    margin-top: 1rem;
+    margin-top: 1.5rem;
     overflow-wrap: anywhere;
-}
-
-h1:first-child
-{
-    margin-bottom: 2rem;
 }
 
 p
 {
     font-size: 1rem;
     text-align: center;
+    margin: auto;
+    padding-inline: 3rem;
 }
 
 h1 
 {
+    margin: auto;
+    margin-bottom: 2rem;
     font-size: 3rem;
     text-align: center;
+    padding-inline: 3rem;
 }
 
 #status
 {
+    margin: auto;
     text-align: center;
+    padding-inline: 3rem;
 }
 
 #statusImg
 {
+    margin: auto;
     width:fit-content;
+    padding-inline: 3rem;
 }
 
 button 
 {
+    margin: auto;
     display: block;
     font-family: monospace;
+    padding-inline: 3rem;
 }
 input
 {
+    margin: auto;
     max-width: 50vw;
     display: flex;
     font-family: monospace;
     overflow-wrap: anywhere;
+    padding-inline: 3rem;
 }
+
+input[type="file"]::file-selector-button
+{
+    margin-right: 1rem;
+    font-family: monospace;
+    padding-inline: 1.5rem;
+} 
 img
 {
     border: gray dotted 2px;
     margin:auto;
     border-radius: 2rem;
     height:30vh;
+}
+
+#statusBar
+{
+    margin: auto;
+    border-radius: 0.5rem;
+    background-color: hsl(0, 5%, 40%);
+    height:2rem;
+    width:40vw;
+    overflow: hidden;
+}
+#barFill
+{
+    margin-top: 0;
+    height:100%;
+    background-color: hsl(10, 77%, 33%);
+}
+#status
+{
+    margin-top: 2rem;
+}
+
+
+/* Z https://cssbackgrounds.com/patterns/halftone-staggered/ */
+
+body {
+    width:100vw;
+    height:100vh;
+    --bg: hsl(10, 60%, 6%);
+    --fg: hsl(10, 60%, 8%);
+    --size: 24px;
+    background-color: var(--bg);
+    background-image:
+        radial-gradient(circle closest-side, var(--fg) 6%, transparent calc(6% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 11%, transparent calc(11% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 16%, transparent calc(16% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 21%, transparent calc(21% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 25%, transparent calc(25% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 30%, transparent calc(30% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 35%, transparent calc(35% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 40%, transparent calc(40% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 44%, transparent calc(44% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 49%, transparent calc(49% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 54%, transparent calc(54% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 59%, transparent calc(59% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 64%, transparent calc(64% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 69%, transparent calc(69% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 73%, transparent calc(73% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 78%, transparent calc(78% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 83%, transparent calc(83% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 88%, transparent calc(88% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 92%, transparent calc(92% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 97%, transparent calc(97% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 102%, transparent calc(102% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 107%, transparent calc(107% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 112%, transparent calc(112% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 117%, transparent calc(117% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 121%, transparent calc(121% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 126%, transparent calc(126% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 131%, transparent calc(131% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 136%, transparent calc(136% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 140%, transparent calc(140% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 145%, transparent calc(145% + 1px)),
+        radial-gradient(circle closest-side, var(--fg) 150%, transparent calc(150% + 1px)),
+        linear-gradient(transparent calc(50% + var(--size) * 10.75), var(--fg) 0);
+    background-size: var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), var(--size) var(--size), 100% 100%;
+    background-position:
+        0 calc(50% - var(--size) * 4.25),
+        calc(var(--size) / 2) calc(50% - var(--size) * 3.75),
+        0 calc(50% - var(--size) * 3.25),
+        calc(var(--size) / 2) calc(50% - var(--size) * 2.75),
+        0 calc(50% - var(--size) * 2.25),
+        calc(var(--size) / 2) calc(50% - var(--size) * 1.75),
+        0 calc(50% - var(--size) * 1.25),
+        calc(var(--size) / 2) calc(50% - var(--size) * 0.75),
+        0 calc(50% - var(--size) * 0.25),
+        calc(var(--size) / 2) calc(50% + var(--size) * 0.25),
+        0 calc(50% + var(--size) * 0.75),
+        calc(var(--size) / 2) calc(50% + var(--size) * 1.25),
+        0 calc(50% + var(--size) * 1.75),
+        calc(var(--size) / 2) calc(50% + var(--size) * 2.25),
+        0 calc(50% + var(--size) * 2.75),
+        calc(var(--size) / 2) calc(50% + var(--size) * 3.25),
+        0 calc(50% + var(--size) * 3.75),
+        calc(var(--size) / 2) calc(50% + var(--size) * 4.25),
+        0 calc(50% + var(--size) * 4.75),
+        calc(var(--size) / 2) calc(50% + var(--size) * 5.25),
+        0 calc(50% + var(--size) * 5.75),
+        calc(var(--size) / 2) calc(50% + var(--size) * 6.25),
+        0 calc(50% + var(--size) * 6.75),
+        calc(var(--size) / 2) calc(50% + var(--size) * 7.25),
+        0 calc(50% + var(--size) * 7.75),
+        calc(var(--size) / 2) calc(50% + var(--size) * 8.25),
+        0 calc(50% + var(--size) * 8.75),
+        calc(var(--size) / 2) calc(50% + var(--size) * 9.25),
+        0 calc(50% + var(--size) * 9.75),
+        calc(var(--size) / 2) calc(50% + var(--size) * 10.25),
+        0 calc(50% + var(--size) * 10.75),
+        0 0;
+    background-repeat: repeat-x;
 }

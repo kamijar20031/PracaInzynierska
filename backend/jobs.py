@@ -8,7 +8,8 @@ from utils.messages import *
 class Job:
     id: str
     inputPath: Path
-    outputPath: Path | None = None
+    outputPath: Path
+    fileName : str = "NoName.epub"
     status: str = "queued"
     step: MessageTypes = MessageTypes.NotStarted
     progress: float = 0
@@ -19,8 +20,8 @@ class JobManager:
         self.jobs: dict[str, Job] = {}
         self.lock = Lock()
 
-    def create(self, inputPath: Path) -> Job:
-        job = Job(id=str(uuid4()), inputPath=inputPath)
+    def create(self, inputPath: Path, outputPath: Path) -> Job:
+        job = Job(id=str(uuid4()), inputPath=inputPath, outputPath=outputPath)
         with self.lock:
             self.jobs[job.id] = job
         return job
@@ -35,3 +36,4 @@ class JobManager:
             if job:
                 for key, value in kwargs.items():
                     setattr(job, key, value)
+
