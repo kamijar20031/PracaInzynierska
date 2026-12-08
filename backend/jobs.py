@@ -9,7 +9,8 @@ class Job:
     id: str
     inputPath: Path
     outputPath: Path
-    fileName : str = "NoName.epub"
+    origFilename: str
+    fileName : str = "NoTitle.epub"
     status: str = "queued"
     step: MessageTypes = MessageTypes.NotStarted
     progress: float = 0
@@ -20,8 +21,8 @@ class JobManager:
         self.jobs: dict[str, Job] = {}
         self.lock = Lock()
 
-    def create(self, inputPath: Path, outputPath: Path) -> Job:
-        job = Job(id=str(uuid4()), inputPath=inputPath, outputPath=outputPath)
+    def create(self, inputPath: Path, outputPath: Path, origFilename: str) -> Job:
+        job = Job(id=str(uuid4()), inputPath=inputPath, outputPath=outputPath, origFilename=origFilename)
         with self.lock:
             self.jobs[job.id] = job
         return job

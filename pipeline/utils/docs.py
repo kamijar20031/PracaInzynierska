@@ -151,8 +151,11 @@ class Document:
         return np.mean(profiles, axis=0).astype(np.float16)
 
     def process(self, callback):
-        profile = self.getProfiles(50)
-        headerStart, headerEnd, footerStart, footerEnd = getPaginationLevels(profile)
+        if len(self.pages)>2:
+            profile = self.getProfiles(50)
+            headerStart, headerEnd, footerStart, footerEnd = getPaginationLevels(profile)
+        else:
+            headerStart, headerEnd, footerStart, footerEnd = (0,0,0,0)
         self.parser.parseFirstPage(self.pages[0])
         for i, page in enumerate(self.pages[1:]):
             elements: list[DocElement] = []
