@@ -1,11 +1,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from pipeline.inference import OCRPipeline
-from backend.jobs import JobManager
+from backend.jobs import *
 import traceback
 import time
 import os
 from utils.consts import *
-from threading import Timer
+from backend.timer import Timer
 
 def removeFile(path):
     if os.path.exists(path):
@@ -15,7 +15,7 @@ class OCRWorker:
     def __init__(self, jobs: JobManager):
         self.jobs = jobs
         self.pipeline = OCRPipeline()
-        self.fileCleanerExecutor = ThreadPoolExecutor(max_workers=1)
+        self.fileCleanerExecutor = Timer()
         self.executor = ThreadPoolExecutor(max_workers=4)
         self.cleanupWorkFile()
 
@@ -25,16 +25,9 @@ class OCRWorker:
         for file in [*filesUpload, *filesResults]:
             self.submitCleanup(file, 0)
 
-    def submitCleanup(self, path, timeout=None):
-        self.fileCleanerExecutor.submit(self.cleanUpFile, path, timeout)
+    def submitCleanup(self, path, timeout=0):
+        self.fileCleanerExecutor.submit(timeout, lambda: removeFile(path))
 
-
-    def cleanUpFile(self, path, timeout):
-        if timeout:
-            timer = threading.Timer(timeout, lambda: removeFile(path))
-            timer.start()
-        else:
-            removeFile(path)
 
     def submit(self, job_id: str):
         self.executor.submit(self._run, job_id)
@@ -52,4 +45,4 @@ class OCRWorker:
             self.jobs.update(job_id, status="failed", error=str(exc))
         finally:
             self.submitCleanup(job.inputPath)
-            self.submitCleanup(job.outputPath, 60*60)
+            self.submitCleanup(job.outputPath, 60)

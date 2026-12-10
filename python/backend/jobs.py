@@ -3,6 +3,8 @@ from pathlib import Path
 from uuid import uuid4
 from threading import Lock
 from utils.messages import *
+import time
+from typing import Callable
 
 @dataclass
 class Job:
@@ -32,9 +34,12 @@ class JobManager:
             return self.jobs.get(job_id)
 
     def update(self, job_id: str, **kwargs):
-        with self.lock:
-            job = self.jobs.get(job_id)
-            if job:
-                for key, value in kwargs.items():
-                    setattr(job, key, value)
+        job = self.jobs.get(job_id)
+        if job:
+            for key, value in kwargs.items():
+                setattr(job, key, value)
 
+@dataclass
+class TimedJob:
+    deadline: float
+    cmd: Callable[[...], None]

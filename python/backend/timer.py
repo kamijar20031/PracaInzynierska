@@ -1,0 +1,37 @@
+from backend.jobs import TimedJob
+from threading import Lock, Thread
+from typing import Callable
+from time import sleep
+
+class Timer:
+    def __init__(self):
+        self.jobs: list[TimedJob] = []
+        self.lock = Lock()
+        self.time = 0
+        self.worker = Thread(target=self.workAndSleep, daemon=True)
+        self.worker.start()
+
+    def getDeadlineTime(self, timeout: int) -> float:
+        return self.time + timeout
+
+    def submit(self, timeout: int, command: Callable[[...], None]):
+        """
+            Create a scheduled job with a specific timeout expressed in minutes
+        """
+        if timeout!=0:
+            with self.lock:
+                deadline = self.getDeadlineTime(timeout)
+                job = TimedJob(deadline, command)
+                self.jobs.append(job)
+        else:
+            command()
+    
+    def workAndSleep(self):
+        while True:
+            with self.lock:
+                self.time+=1
+                for job in self.jobs:
+                    if self.time >= job.deadline:
+                        job.cmd()
+                        self.jobs.remove(job)
+            sleep(60)
