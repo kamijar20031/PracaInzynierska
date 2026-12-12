@@ -1,0 +1,11 @@
+pdf
+pics
+segmenty/PNG_SPLIT_0.75
+zdania/pics
+zdania/temp
+zdania/fonts
+zdania/plwiki.xml
+zdania/wynik.txt
+*.png
+*.json
+*.txt

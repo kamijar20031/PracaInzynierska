@@ -12,6 +12,9 @@ class Timer:
         self.worker.start()
 
     def getDeadlineTime(self, timeout: int) -> float:
+        """
+            Get current time increased by a timeout amount, suited for scheduling a command
+        """
         return self.time + timeout
 
     def submit(self, timeout: int, command: Callable[[...], None]):
@@ -27,6 +30,9 @@ class Timer:
             command()
     
     def workAndSleep(self):
+        """
+            Main worker function that just sleeps and calls commands when their deadline is due
+        """
         while True:
             with self.lock:
                 self.time+=1
