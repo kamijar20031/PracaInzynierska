@@ -3,8 +3,13 @@ from scipy import ndimage
 from segmenty.UNet.inferenceUtils.masks import DocType
 import numpy as np
 from utils.bboxes import bboxSort, bboxCoverage
+from typing import Any
+from numpy.typing import NDArray
 
-def getCoordsFromBBoxSet(boxsets):
+def getCoordsFromBBoxSet(boxsets: list[set[tuple[int,int,int,int]]]) -> list[tuple[int,int,int,int]]:
+    """
+        Breakup of group sets into bboxes that fit all group members
+    """
     bboxes = []
     for boxset in boxsets:
         x0 = min(boxset, key=lambda box: box[0])[0]
@@ -15,8 +20,12 @@ def getCoordsFromBBoxSet(boxsets):
     return bboxes
 
 
-def morphBboxes(boxes):
-    groups = []
+def morphBboxes(boxes: list[tuple[int,int,int,int]]) -> list[set[tuple[int,int,int,int]]]:
+    """
+        Merging of different bboxes into groups,
+        based on their area coverage
+    """
+    groups: list[set[tuple[int,int,int,int]]] = []
     for box in boxes:
         matching = []
         for group in groups:
@@ -33,16 +42,19 @@ def morphBboxes(boxes):
 
     return groups
 
-def extractElements(pred, res):
-    texts = []
-    titles = []
-    formulas = []
-    images = []
+def extractElements(pred: NDArray[np.int8], res: tuple[int,int]) -> tuple[list[Any], list[Any], list[Any], list[Any]]:
+    """
+        Extracting elements from the prediction array
+    """
+    texts: list[dict[str, Any]] = []
+    titles: list[dict[str, Any]] = []
+    images: list[tuple[int,int,int,int]] = []
+    formulas: list[tuple[int,int,int,int]] = []
     w, h = res
     elements = (pred!=DocType.BACKGROUND.value)
     label, features = ndimage.label(elements, structure=np.ones((3, 3), dtype=bool))
-    objects = ndimage.find_objects(label)
-    objects = [(x.start, y.start, x.stop, y.stop) for y,x in objects]
+    objectsFound = ndimage.find_objects(label)
+    objects = [(coords[1].start, coords[0].start, coords[1].stop, coords[0].stop) for coords in objectsFound if coords is not None]
     objects = getCoordsFromBBoxSet(morphBboxes(objects))
     for region in objects:
         if region is None:

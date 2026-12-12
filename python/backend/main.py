@@ -4,7 +4,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from backend.jobs import JobManager
-from backend.worker import OCRWorker
+from backend.worker import ConversionWorker
 from utils.consts import *
 from uuid import uuid4
 import os
@@ -17,7 +17,7 @@ if not os.path.exists(RESULT_FOLDER):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     jobs = JobManager()
-    worker = OCRWorker(jobs)
+    worker = ConversionWorker(jobs)
     app.state.jobs = jobs
     app.state.worker = worker
     yield
@@ -33,11 +33,18 @@ app.add_middleware(
 
 @app.get("/")
 def root():
+    """
+        A messsage to people who might've stumbled onto the backend port,
+        instead of the frontend one
+    """
     return {"message": "Zły port, frontend jest gdzie indziej"}
 
 
 @app.post("/jobs", status_code=202)
 def create_job(file: UploadFile = File(...)):
+    """
+        Endpoint for creating new jobs and receing the .pdf file
+    """
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Wymagany jest plik PDF")
     jobs = app.state.jobs
@@ -55,6 +62,9 @@ def create_job(file: UploadFile = File(...)):
 
 @app.get("/jobs/{job_id}")
 def get_job(job_id: str):
+    """
+        Endpoint for getting old jobs by ID
+    """
     job = app.state.jobs.get(job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Nie znaleziono zadania")
@@ -63,6 +73,9 @@ def get_job(job_id: str):
 
 @app.get("/jobs/{job_id}/download")
 def download_result(job_id: str):
+    """
+        Backend for sending out the .epub file
+    """
     job = app.state.jobs.get(job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Nie znaleziono zadania")

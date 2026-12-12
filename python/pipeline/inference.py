@@ -36,8 +36,7 @@ class OCRPipeline:
             batched = imgs[i:i+batchSize]
             preds = getPredictionMasks(batched)
             for j, (pred, img) in enumerate(zip(preds, batched)):
-                page = Page()
-                page.passData(img, pred)
+                page = Page(img, pred)
                 page.processImage()
                 pages.append(page)
                 if callback:

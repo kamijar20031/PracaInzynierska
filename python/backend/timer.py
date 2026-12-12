@@ -1,13 +1,16 @@
 from backend.jobs import TimedJob
 from threading import Lock, Thread
-from typing import Callable
+from typing import Callable, Any
 from time import sleep
 
 class Timer:
+    """
+        A timer class used for timed jobs.
+    """
     def __init__(self):
         self.jobs: list[TimedJob] = []
         self.lock = Lock()
-        self.time = 0
+        self.time: int = 0
         self.worker = Thread(target=self.workAndSleep, daemon=True)
         self.worker.start()
 
@@ -17,7 +20,7 @@ class Timer:
         """
         return self.time + timeout
 
-    def submit(self, timeout: int, command: Callable[[...], None]):
+    def submit(self, timeout: int, command: Callable[[], Any]):
         """
             Create a scheduled job with a specific timeout expressed in minutes
         """

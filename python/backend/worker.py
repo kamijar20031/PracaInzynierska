@@ -8,10 +8,17 @@ from utils.consts import *
 from backend.timer import Timer
 
 def removeFile(path):
+    """
+        Simple helper that removes files
+    """
     if os.path.exists(path):
         os.remove(path)
 
-class OCRWorker:
+class ConversionWorker:
+    """
+        Main backend worker that manages the conversion process.
+        By default it uses 4 workers (4 conversion pipelines can work together)
+    """
     def __init__(self, jobs: JobManager):
         self.jobs = jobs
         self.pipeline = OCRPipeline()
@@ -20,19 +27,32 @@ class OCRWorker:
         self.cleanupWorkFile()
 
     def cleanupWorkFile(self):
-        filesUpload = [UPLOAD_FOLDER / file for file in os.listdir(UPLOAD_FOLDER)]
-        filesResults = [RESULT_FOLDER / file for file in os.listdir(RESULT_FOLDER)]
+        """
+            Simple entry point that removes files that might not have been deleted
+        """
+        filesUpload: list[Path] = [UPLOAD_FOLDER / file for file in os.listdir(UPLOAD_FOLDER)]
+        filesResults: list[Path] = [RESULT_FOLDER / file for file in os.listdir(RESULT_FOLDER)]
         for file in [*filesUpload, *filesResults]:
             self.submitCleanup(file, 0)
 
-    def submitCleanup(self, path, timeout=0):
+    def submitCleanup(self, path: Path, timeout: int=0):
+        """
+            Schedule a cleanup job to the Timer class,
+            with the timeout being specified in minutes
+        """
         self.fileCleanerExecutor.submit(timeout, lambda: removeFile(path))
 
 
     def submit(self, job_id: str):
-        self.executor.submit(self._run, job_id)
+        """
+            Submit a non-timed job to the main manager related to conversion jobs
+        """
+        self.executor.submit(self.run, job_id)
 
-    def _run(self, job_id: str):
+    def run(self, job_id: str):
+        """
+            Run the main process and pass results
+        """
         job = self.jobs.get(job_id)
         if job is None:
             return

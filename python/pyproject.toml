@@ -42,3 +42,6 @@ where = ["."]
 
 [tool.setuptools.package-data]
 pipeline = ["*.pt", "*.pkl"]
+
+[tool.mypy]
+ignore_missing_imports = true

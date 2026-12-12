@@ -4,10 +4,13 @@ from uuid import uuid4
 from threading import Lock
 from utils.messages import *
 import time
-from typing import Callable
+from typing import Callable, Any
 
 @dataclass
 class Job:
+    """
+        A dataclass used specifically for the conversion jobs.
+    """
     id: str
     inputPath: Path
     outputPath: Path
@@ -19,21 +22,33 @@ class Job:
     error: str | None = None
 
 class JobManager:
+    """
+        A simple class that manages conversion related jobs
+    """
     def __init__(self):
         self.jobs: dict[str, Job] = {}
         self.lock = Lock()
 
     def create(self, inputPath: Path, outputPath: Path, origFilename: str) -> Job:
+        """
+            Create a job and add it to the dict
+        """
         job = Job(id=str(uuid4()), inputPath=inputPath, outputPath=outputPath, origFilename=origFilename)
         with self.lock:
             self.jobs[job.id] = job
         return job
 
     def get(self, job_id: str) -> Job | None:
+        """
+            Get a job from its dict
+        """
         with self.lock:
             return self.jobs.get(job_id)
 
     def update(self, job_id: str, **kwargs):
+        """
+            Update the job status and attributes
+        """
         job = self.jobs.get(job_id)
         if job:
             for key, value in kwargs.items():
@@ -41,5 +56,8 @@ class JobManager:
 
 @dataclass
 class TimedJob:
+    """
+        Dataclass specific to timed jobs
+    """
     deadline: float
-    cmd: Callable[[...], None]
+    cmd: Callable[[], Any]
