@@ -1,0 +1,7 @@
+services:
+  frontend:
+    build: 
+      context: ./frontend
+    ports:
+      - "5300:80"
+    restart: unless-stopped
