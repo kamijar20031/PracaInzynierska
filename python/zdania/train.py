@@ -14,7 +14,7 @@ best_cer = float("inf")
 counter = 0
 print("Przygotowywanie datasetu...")
 # Dataset
-dataset = OCRDataset(mytransforms = [randomRotate, randomSharpen, randomBrightness])
+dataset = OCRDataset(_transforms = [randomRotate, randomSharpen, randomBrightness])
 train_dataset, val_dataset = dataset.split(split)
 print("Przygotowywanie DataLoader...")
 train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=train_workers, collate_fn=collate_fn, pin_memory=True)
@@ -57,7 +57,7 @@ for epoch in range(train_epochs):
         epoch_loss += loss.item()
     print(f"EPOCH {epoch+1}: {epoch_loss}")
     model.eval()
-    val_cer = 0
+    val_cer = 0.0
     batches = 0
     with torch.no_grad():
         for images, labels, label_lengths, o_labels in tqdm(val_loader, desc=f"Epoch {epoch+1} validation"):
@@ -79,7 +79,7 @@ for epoch in range(train_epochs):
     if val_cer < best_cer: 
         best_cer = val_cer 
         counter = 0 
-        # torch.save(model.state_dict(), "model.pt") 
+        torch.save(model.state_dict(), "model.pt") 
         print("Saved best model")
     else: 
         counter+=1 

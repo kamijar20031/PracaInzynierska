@@ -4,18 +4,27 @@ import torchvision.transforms.functional as functional
 import torch
 from segmenty.UNet.consts import *
 from utils.modelManager import ModelManager
+import numpy as np
+from numpy.typing import NDArray
 
-def prepareImage(image):
+def prepareImage(image: Image.Image) -> torch.Tensor:
+    """
+        Prepare the image for inference
+    """
     image = image.resize((SIZE, SIZE))
-    image = 1.0 - functional.to_tensor(image)
-    return image.unsqueeze(0)
-
-# Potem zrob dziedziczenie na ogolnym ModelManager jezeli bedzie potrzebne
+    imageTensor = 1.0 - functional.to_tensor(image)
+    return imageTensor.unsqueeze(0)
 
 class UNetModelManager(ModelManager):
+    """
+        Class that manages the UNet model
+    """
     model = None
     @classmethod
-    def init(cls, file):
+    def init(cls, file: str) -> None:
+        """
+            Initialize the model and manager
+        """
         model = UNETBasedModel()
         model.to(cls.device)
         model.eval()
@@ -24,17 +33,25 @@ class UNetModelManager(ModelManager):
         print("Initialized UNet Model")
 
     @classmethod
-    def prepareImageBatches(cls, paths):
-        tensors = []
-        for path in paths:
-            img = prepareImage(path)
-            tensors.append(img)
+    def prepareImageBatches(cls, images: list[Image.Image]) -> torch.Tensor:
+        """
+            Batching the images from a list
+        """
+        tensors: list[torch.Tensor] = []
+        for img in images:
+            imgT = prepareImage(img)
+            tensors.append(imgT)
         batch = torch.cat(tensors, dim=0).to(cls.device)
         return batch
 
     @classmethod
-    def getBatchPredictions(cls, paths):
-        batch = cls.prepareImageBatches(paths)
+    def getBatchPredictions(cls, images: list[Image.Image]) -> tuple[NDArray[np.float32], NDArray[np.float32]]:
+        """
+            Get bached predictions
+        """
+        if cls.model is None:
+            raise RuntimeError("Model not initialized")
+        batch = cls.prepareImageBatches(images)
         with torch.no_grad():
             output = cls.model(batch)
             predLogitsT, predTopT = output.topk(3, dim=1)

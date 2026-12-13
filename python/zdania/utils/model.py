@@ -2,28 +2,40 @@ from zdania.utils.consts import *
 from PIL import Image, ImageEnhance
 import torchvision.transforms.functional as functional
 import numpy as np
+import random
+import torch
 
-def CTCDecode(sequence, blank=0):
-    decoded = []
-    previous = None
+def CTCDecode(sequence: str, blank: int = 0) -> list[int]:
+    """
+        Decoding function that removes extra-repeating
+        charactersfrom model output
+    """
+    decoded: list[int] = []
+    previous: int | None = None
     for token in sequence:
-        token = int(token)
-        if token == blank:
-            previous = token
+        tokenInt = int(token)
+        if tokenInt == blank:
+            previous = tokenInt
             continue
-        if token == previous:
+        if tokenInt == previous:
             continue
-        decoded.append(token)
-        previous = token
+        decoded.append(tokenInt)
+        previous = tokenInt
     return decoded
 
-def decodeText(tokens, idx_to_char):
-    chars = []
+def decodeText(tokens: list[int], idx_to_char: dict[int, str]) -> str:
+    """
+        Decode text from integer token code
+    """
+    chars: list[str] = []
     for token in tokens:
         chars.append(idx_to_char[token])
     return "".join(chars)
 
-def resizeWithPad(image):
+def resizeWithPad(image: Image.Image) -> Image.Image:
+    """
+        Resize and pad the image to prepare it for OCR model input dimensions
+    """
     w, h = image.size
     scale = min(width/w, height/h)
     w, h = int(w*scale), int(h*scale)
@@ -33,8 +45,11 @@ def resizeWithPad(image):
     image.paste(imageTemp, (int(x), int(y)))
     return image
 
-def prepareImage(image):
+def prepareImage(image: Image.Image) -> torch.Tensor:
+    """
+        Prepare the image for the OCR model
+    """
     image = resizeWithPad(image)
-    image = functional.to_tensor(image)
-    image = image.unsqueeze(0)
-    return image
+    img: torch.Tensor = functional.to_tensor(image)
+    img = img.unsqueeze(0)
+    return img

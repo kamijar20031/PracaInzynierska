@@ -3,7 +3,10 @@ import random
 import numpy as np
 import os 
 
-def render(text):
+def render(text: str) -> tuple[Image.Image, int, int]:
+    """
+        Render text into an image binary
+    """
     fontsize = random.randint(12, 32)
     pad_left = random.randint(0, 10)
     pad_right = random.randint(0, 10)
@@ -15,8 +18,8 @@ def render(text):
     dummy_draw = ImageDraw.Draw(dummy_img)
     
     bbox = dummy_draw.textbbox((0,0), text, font=font)
-    width = bbox[2] - bbox[0] + pad_left + pad_right
-    height = bbox[3] - bbox[1] + pad_top + pad_bottom
+    width: int = int(bbox[2] - bbox[0] + pad_left + pad_right)
+    height: int = int(bbox[3] - bbox[1] + pad_top + pad_bottom)
     bg_color = tuple([random.randint(180, 255) for _ in range(3)])
     img = Image.new("RGB", (width, height), bg_color)
     draw = ImageDraw.Draw(img)
@@ -30,7 +33,7 @@ def render(text):
     shear = random.uniform(-0.05, 0.05)
     img = img.transform(
         (width, height),
-        Image.AFFINE,
+        Image.Transform.AFFINE,
         (1, shear, 0, 0, 1, 0),
         fillcolor=bg_color
     )

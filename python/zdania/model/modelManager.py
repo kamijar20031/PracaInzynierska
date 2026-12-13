@@ -4,15 +4,24 @@ from zdania.utils.model import CTCDecode, decodeText, prepareImage
 import pickle
 from zdania.model.model import OCRModel
 from html import escape
+from pathlib import Path
+from PIL import Image
 
 class OCRModelManager(ModelManager):
-    model = None
+    """
+        Class that manages the OCR model
+    """
+    model: OCRModel | None = None
+    decodeDict: dict[int, str] | None = None
     @classmethod
-    def init(cls, modelFile, vocabFile):
-        char_to_idx = {}
+    def init(cls, modelFile: str, vocabFile: str) -> None:
+        """
+            Initialize the model and manager
+        """
+        char_to_idx: dict[str, int] = {}
         with open(vocabFile, "rb") as f:
             char_to_idx = pickle.load(f)
-        idx_to_char = {idx: char for char, idx in char_to_idx.items()}
+        idx_to_char: dict[int, str] = {idx: char for char, idx in char_to_idx.items()}
         idx_to_char[0] = "<BLANK>"
         model = OCRModel(len(char_to_idx) + 1)
         model.load_state_dict(torch.load(modelFile, map_location=cls.device))
@@ -23,22 +32,32 @@ class OCRModelManager(ModelManager):
         print("Initialized OCR Model")
 
     @classmethod
-    def prepareImageBatches(cls, paths):
-        tensors = []
-        for path in paths:
-            img = prepareImage(path)
-            tensors.append(img)
+    def prepareImageBatches(cls, images: list[Image.Image]) -> torch.Tensor:
+        """
+            Batching the images from a list
+        """
+        tensors: list[torch.Tensor] = []
+        for img in images:
+            imgT = prepareImage(img)
+            tensors.append(imgT)
         batch = torch.cat(tensors, dim=0).to(cls.device)
         return batch
 
     @classmethod
-    def getTextFromImages(cls, images):
+    def getTextFromImages(cls, images: list[Image.Image]) -> list[str]:
+        """
+            Use the model and CTCDecode to get text from an image batch
+        """
+        if cls.model is None:
+            raise RuntimeError("Model not initialized")
+        if cls.decodeDict is None:
+            raise RuntimeError("Decoding dictionairy not initialized")
         batch = cls.prepareImageBatches(images)
         with torch.no_grad():
             output = cls.model(batch)
             predictions = output.argmax(dim=2)
             predictions = predictions.cpu().numpy()
-        texts = []
+        texts: list[str] = []
         for prediction in predictions:
             tokens = CTCDecode(prediction)
             texts.append(escape(decodeText(tokens, cls.decodeDict)))

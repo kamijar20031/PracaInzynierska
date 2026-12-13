@@ -7,7 +7,7 @@ import os
 from utils.consts import *
 from backend.timer import Timer
 
-def removeFile(path):
+def removeFile(path: Path) -> None:
     """
         Simple helper that removes files
     """
@@ -19,14 +19,14 @@ class ConversionWorker:
         Main backend worker that manages the conversion process.
         By default it uses 4 workers (4 conversion pipelines can work together)
     """
-    def __init__(self, jobs: JobManager):
+    def __init__(self, jobs: JobManager) -> None:
         self.jobs = jobs
         self.pipeline = OCRPipeline()
         self.fileCleanerExecutor = Timer()
         self.executor = ThreadPoolExecutor(max_workers=4)
         self.cleanupWorkFile()
 
-    def cleanupWorkFile(self):
+    def cleanupWorkFile(self) -> None:
         """
             Simple entry point that removes files that might not have been deleted
         """
@@ -35,7 +35,7 @@ class ConversionWorker:
         for file in [*filesUpload, *filesResults]:
             self.submitCleanup(file, 0)
 
-    def submitCleanup(self, path: Path, timeout: int=0):
+    def submitCleanup(self, path: Path, timeout: int=0) -> None:
         """
             Schedule a cleanup job to the Timer class,
             with the timeout being specified in minutes
@@ -43,13 +43,13 @@ class ConversionWorker:
         self.fileCleanerExecutor.submit(timeout, lambda: removeFile(path))
 
 
-    def submit(self, job_id: str):
+    def submit(self, job_id: str) -> None:
         """
             Submit a non-timed job to the main manager related to conversion jobs
         """
         self.executor.submit(self.run, job_id)
 
-    def run(self, job_id: str):
+    def run(self, job_id: str) -> None:
         """
             Run the main process and pass results
         """

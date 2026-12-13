@@ -2,6 +2,9 @@ from enum import Enum
 from dataclasses import dataclass
 
 class MessageTypes(Enum):
+    """
+        Enum class for callback messaging
+    """
     NotStarted = 0
     LoadingPDF = 1
     ParsingPages = 2
@@ -10,5 +13,8 @@ class MessageTypes(Enum):
 
 @dataclass
 class Message:
+    """
+        Dataclass for callback messages
+    """
     messageType: MessageTypes
     progress: float

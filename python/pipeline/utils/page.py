@@ -7,6 +7,7 @@ from segmenty.UNet.inferenceUtils.others import resizePred
 from segmenty.UNet.inferenceUtils.postprocessing import *
 from numpy.typing import NDArray
 
+
 def detectTextLines(crop: Image.Image) -> list[tuple[int,int,int,int]]:
     """
         Function that detects lines in a single crop
@@ -74,8 +75,8 @@ class Page:
     """
         Class that represents a single pdf page
     """
-    def __init__(self, img: Image.Image, predictions: NDArray[np.int8]):
-        self.pred: NDArray[np.int8] = predictions
+    def __init__(self, img: Image.Image, predictions: NDArray[np.uint8]):
+        self.pred: NDArray[np.uint8] = predictions
         self.image = img
         self.texts: list[dict[str, Any]] = []
         self.titles: list[dict[str, Any]] = []
@@ -112,7 +113,7 @@ class Page:
         self.titles = titles
         self.formulas = formulas
 
-    def predictTextLines(self):
+    def predictTextLines(self) -> None:
         """
             Predict text lines from titles and texts,
             using the OCRManager

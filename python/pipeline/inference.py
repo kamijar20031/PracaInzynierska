@@ -9,10 +9,14 @@ from zdania.model.modelManager import OCRModelManager
 import pymupdf
 from utils.messages import *
 
-def getImagesFromFile(inputPath, callback):
-    doc = pymupdf.open(f"{inputPath}")
+def getImagesFromFile(inputPath: Path, callback: Callable[[Message], None] | None) -> list[Image.Image]:
+    """
+        Helper function that loads an image from a file
+    """
+    doc: pymupdf.Document = pymupdf.open(f"{inputPath}")
     images = []
-    for (i, page) in enumerate(doc):
+    for i in range(doc.page_count):
+        page = doc.load_page(i)
         pix = page.get_pixmap(dpi=150)
         image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
         images.append(image)
@@ -28,13 +32,16 @@ class OCRPipeline:
         UNetModelManager.init(UNET_MODEL)
         OCRModelManager.init(OCR_MODEL, VOCAB_FILE)
 
-    def process(self, inputPath: Path, outputPath: Path,  callback=None):
+    def process(self, inputPath: Path, outputPath: Path,  callback: Callable[[Message], None] | None  = None) -> str:
+        """
+            Processing each page of the document and creating the epub file.
+        """
         batchSize = 16
-        pages = []
-        imgs = getImagesFromFile(inputPath, callback)
+        pages: list[Page] = []
+        imgs: list[Image.Image] = getImagesFromFile(inputPath, callback)
         for i in range(0, len(imgs), batchSize):
-            batched = imgs[i:i+batchSize]
-            preds = getPredictionMasks(batched)
+            batched: list[Image.Image] = imgs[i:i+batchSize]
+            preds: list[NDArray[np.uint8]] = getPredictionMasks(batched)
             for j, (pred, img) in enumerate(zip(preds, batched)):
                 page = Page(img, pred)
                 page.processImage()

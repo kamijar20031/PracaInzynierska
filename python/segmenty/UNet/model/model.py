@@ -24,7 +24,7 @@ classMap = {
 }
 
 class DocLayNetDataset(Dataset):
-    def __init__(self, filename):
+    def __init__(self, filename: str) -> None:
         with open(filename, "r") as file:
             data = json.load(file)
         self.images = data["images"]
@@ -36,7 +36,7 @@ class DocLayNetDataset(Dataset):
     def __len__(self):
         return len(self.images)
 
-    def __getitem__(self, id):
+    def __getitem__(self, id: int) -> tuple[torch.Tensor, torch.Tensor]:
         filename = self.images[id]["file_name"]
         image_id = self.images[id]["id"]
         image = Image.open(os.path.join(IMG_SUBFOLDER, filename)).convert("RGB")
@@ -59,7 +59,7 @@ class DocLayNetDataset(Dataset):
 
 
 class ConvBlock(nn.Module):
-    def __init__(self, in_ch, out_ch, kernel_size=3, stride=1, padding=1):
+    def __init__(self, in_ch: int, out_ch: int, kernel_size=3, stride=1, padding=1) -> None:
         super().__init__()
         self.cnn = nn.Sequential(
             nn.Conv2d(in_ch, out_ch, kernel_size, stride, padding=padding),
@@ -67,7 +67,7 @@ class ConvBlock(nn.Module):
             nn.LeakyReLU(0.1)
         )
     
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.cnn(x)
 
 
@@ -114,7 +114,10 @@ class UNETBasedModel(nn.Module):
         )
         self.head = nn.Conv2d(32, CLASSES, kernel_size=1, stride=1)
     
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """
+            Forward pass
+        """
         # 512x512
         e1 = self.encoderI(x)
         e2 = self.encoderII(self.maxpool(e1))

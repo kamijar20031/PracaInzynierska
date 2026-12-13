@@ -42,7 +42,7 @@ def morphBboxes(boxes: list[tuple[int,int,int,int]]) -> list[set[tuple[int,int,i
 
     return groups
 
-def extractElements(pred: NDArray[np.int8], res: tuple[int,int]) -> tuple[list[Any], list[Any], list[Any], list[Any]]:
+def extractElements(pred: NDArray[np.uint8], res: tuple[int,int]) -> tuple[list[Any], list[Any], list[Any], list[Any]]:
     """
         Extracting elements from the prediction array
     """

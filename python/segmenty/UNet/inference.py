@@ -39,12 +39,12 @@ for i in range(0, len(imgs), batchSize):
             w, h = im.size
             pred = resizePred((w,h), pred)
             mask = colors[pred]
-            mask = Image.fromarray(mask, mode="RGB").convert("RGBA")
-            texts, titles, formulas, images = extractElements(pred, (w,h))
+            maskImg = Image.fromarray(mask, mode="RGB").convert("RGBA")
+            texts, titles, formulas, imagesD = extractElements(pred, (w,h))
             if not os.path.exists(f"results/resultsCrops"):
                 os.mkdir(f"results/resultsCrops")
 
-            for i, image in enumerate(images):
+            for i, image in enumerate(imagesD):
                 cropped = im.crop(image)
                 if not os.path.exists(f"results/resultsCrops/{img}"):
                     os.mkdir(f"results/resultsCrops/{img}")
@@ -72,5 +72,5 @@ for i in range(0, len(imgs), batchSize):
                 cropped.save(f"results/resultsCrops/{img}/formula-{i}.png", "PNG")
 
 
-            overlay = Image.blend(im, mask, alpha=0.4)
+            overlay = Image.blend(im, maskImg, alpha=0.4)
             overlay.save(f"results/result-{img}", "PNG")

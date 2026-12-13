@@ -1,5 +1,5 @@
 
-def bboxCoverage(bbox1, bbox2):
+def bboxCoverage(bbox1: tuple[int, int, int, int], bbox2: tuple[int, int, int, int]) -> float:
     xa0, ya0, xa1, ya1 = bbox1
     xb0, yb0, xb1, yb1 = bbox2
     wb, hb = xb1 - xb0, yb1 - yb0
@@ -12,6 +12,6 @@ def bboxCoverage(bbox1, bbox2):
         return 0
     return min(1, (w*h)/(wb*hb))
 
-def bboxSort(bbox):
+def bboxSort(bbox: tuple[int, int, int, int]) -> int:
     x0,y0,x1,y1 = bbox
     return (x1-x0)*(y1-y0)

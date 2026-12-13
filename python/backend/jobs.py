@@ -25,7 +25,7 @@ class JobManager:
     """
         A simple class that manages conversion related jobs
     """
-    def __init__(self):
+    def __init__(self) -> None:
         self.jobs: dict[str, Job] = {}
         self.lock = Lock()
 
@@ -45,7 +45,7 @@ class JobManager:
         with self.lock:
             return self.jobs.get(job_id)
 
-    def update(self, job_id: str, **kwargs):
+    def update(self, job_id: str, **kwargs) -> None:
         """
             Update the job status and attributes
         """

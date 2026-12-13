@@ -2,7 +2,12 @@ import xml.etree.ElementTree as ET
 import mwparserfromhell
 import re
 import random
-def clean_text(text):
+from typing import Generator
+
+def cleanText(text: str) -> str:
+    """
+        Remove unnecessary text from articles
+    """
     text = mwparserfromhell.parse(text).strip_code()
     text = re.sub(r"Kategoria:.*", "", text)
     text = re.sub(r"(thumb\|.*)", "", text)
@@ -14,18 +19,22 @@ def clean_text(text):
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 
-def parse_wiki(path):
+def parseWiki(path: str) -> Generator:
+    """
+        Generator for wikipedia pages.
+        Yield text from the wikipedia xml file
+    """
     context = ET.iterparse(path, events=("end",))
     for event, elem in context:
         if elem.tag.endswith("page"):
             text_elem = elem.find(".//{*}text")
             text = text_elem.text if text_elem is not None else ""
-            text = clean_text(text)
+            text = cleanText(text)
             yield text
             elem.clear()
 
 with open("wynik.txt", "w") as f:
-    for i, text in enumerate(parse_wiki("plwiki.xml")):
+    for i, text in enumerate(parseWiki("plwiki.xml")):
         words = text.split()
         sentences = []
         j = 0

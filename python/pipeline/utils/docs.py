@@ -89,7 +89,7 @@ class EpubParser:
     """
         Class used for processing epub related work
     """
-    def __init__(self):
+    def __init__(self) -> None:
         self.book = epub.EpubBook()
         self.title: str = ""
         self.parts: list[str] = []
@@ -212,7 +212,7 @@ class Document:
     """
         Class that represents the single epub file
     """
-    def __init__(self, pages, outputPath: Path):
+    def __init__(self, pages, outputPath: Path) -> None:
         self.pages: list[Page] = pages
         self.parser = EpubParser()
         self.outputPath = outputPath

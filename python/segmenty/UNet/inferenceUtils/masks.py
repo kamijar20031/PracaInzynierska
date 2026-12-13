@@ -3,31 +3,52 @@ from enum import Enum
 from segmenty.UNet.model.modelManager import UNetModelManager
 from collections import defaultdict
 from utils.consts import DocType
+from numpy.typing import NDArray
+from PIL import Image
 
 class Masks:
-    
-    def __init__(self):
-        self.masks = defaultdict(list)
+    """
+        Class used for managing the object masks
+    """
+    def __init__(self) -> None:
+        self.masks: dict[int, list[NDArray[np.bool]]] = defaultdict(list)
 
-    def passPred(self, pred, predLogits):
+    def passPred(self, pred, predLogits) -> None:
+        """
+            Pass predictions into the class object
+        """
         self.predTop = pred
         self.predLogits = predLogits
 
-    def addMaskF(self, fromMask, toMask, threshold):
+    def addMaskF(self, fromMask: DocType, toMask: DocType, threshold: float) -> None:
+        """
+            Legacy function for applying mask modificaition.
+            Might be helpful later
+        """
         temp = ((self.predTop[0] == fromMask.value) & (self.predTop[1] == toMask.value) & ((self.predLogits[0] - self.predLogits[1]) <threshold))
         self.masks[toMask.value].append(temp)
 
-    def addMaskS(self, fromMask1, fromMask2, toMask, threshold):
+    def addMaskS(self, fromMask1: DocType, fromMask2: DocType, toMask: DocType, threshold: float) -> None:
+        """
+            Legacy function for applying mask modificaition.
+            Might be helpful later
+        """
         temp = ((self.predTop[0] == fromMask1.value) & (self.predTop[1] == fromMask2.value) & (self.predTop[2]==toMask.value) & ((self.predLogits[0] - self.predLogits[2]) <threshold))
         self.masks[toMask.value].append(temp)
 
-    def getMask(self, target):
+    def getMask(self, target: int) -> NDArray[np.bool]:
+        """
+            Merge all modification logic
+        """
         mask = np.zeros(self.predTop.shape[1:], dtype=bool)
         for temp in self.masks[target]:
             mask |= temp
         return mask
 
-    def getModifiedPredictionMask(self):
+    def getModifiedPredictionMask(self) -> NDArray[np.uint8]:
+        """
+            Get ready prediction mask with all processing
+        """
         pred = self.predTop[0].copy()
         for target in self.masks.keys():
             mask = self.getMask(target)
@@ -36,7 +57,10 @@ class Masks:
 
 
 
-def getPredictionMasks(images):
+def getPredictionMasks(images: list[Image.Image]) -> list[NDArray[np.uint8]]:
+    """
+        Get prediction masks of document image with defined postprocessing
+    """
     preds = []
     predTopBatch, predLogitsBatch = UNetModelManager.getBatchPredictions(images)
     mask = Masks()

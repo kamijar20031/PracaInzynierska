@@ -13,7 +13,7 @@ for i in range(0, len(imgs), batchSize):
     srcs = [f"pics/{img}" for img in batched]
     images = []
     for src in srcs:
-        images.append(Image.open(f"pics/{img}").convert("RGB"))
+        images.append(Image.open(src).convert("RGB"))
     texts = OCRModelManager.getTextFromImages(images)
     for img, text in zip(texts, batched):
         print(f"{img} --- {text}")

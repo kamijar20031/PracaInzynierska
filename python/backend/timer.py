@@ -7,7 +7,7 @@ class Timer:
     """
         A timer class used for timed jobs.
     """
-    def __init__(self):
+    def __init__(self) -> None:
         self.jobs: list[TimedJob] = []
         self.lock = Lock()
         self.time: int = 0
@@ -20,7 +20,7 @@ class Timer:
         """
         return self.time + timeout
 
-    def submit(self, timeout: int, command: Callable[[], Any]):
+    def submit(self, timeout: int, command: Callable[[], Any]) -> None:
         """
             Create a scheduled job with a specific timeout expressed in minutes
         """
@@ -32,7 +32,7 @@ class Timer:
         else:
             command()
     
-    def workAndSleep(self):
+    def workAndSleep(self) -> None:
         """
             Main worker function that just sleeps and calls commands when their deadline is due
         """
