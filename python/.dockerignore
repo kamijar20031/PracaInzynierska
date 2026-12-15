@@ -9,3 +9,4 @@ zdania/wynik.txt
 *.png
 *.json
 *.txt
+uv.lock

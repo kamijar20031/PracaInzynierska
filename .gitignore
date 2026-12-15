@@ -1,4 +1,4 @@
-/venv
+.venv
 *.xml
 *.tfrecord
 IAM_Words
@@ -23,3 +23,4 @@ pracaInzynierska/slowa/generacjaSlow/wynik.txt
 *.txt
 *.egg-info
 *.epub
+uv.lock
