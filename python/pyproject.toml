@@ -45,6 +45,10 @@ where = ["."]
 [tool.setuptools.package-data]
 pipeline = ["*.pt", "*.pkl"]
 
+[tool.flake8]
+exclude = [".venv"]
+
 [tool.mypy]
+exclude = [".venv"]
 ignore_missing_imports = true
 pretty = true
