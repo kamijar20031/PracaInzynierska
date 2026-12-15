@@ -1,12 +1,12 @@
 import torch
 import torch.nn as nn
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import Dataset
 import json
 from collections import defaultdict
 from PIL import Image
 import os
 import torchvision.transforms.functional as functional
-from segmenty.UNet.consts import *
+from segmenty.UNet.consts import CLASSES, SIZE, IMG_SUBFOLDER
 
 classMap = {
     0: 0,       # BG
@@ -23,6 +23,7 @@ classMap = {
     11: 4       # Title
 }
 
+
 class DocLayNetDataset(Dataset):
     def __init__(self, filename: str) -> None:
         with open(filename, "r") as file:
@@ -32,14 +33,19 @@ class DocLayNetDataset(Dataset):
         self.img_annotations = defaultdict(list)
         for ann in annotations:
             self.img_annotations[ann["image_id"]].append(ann)
-    
+
     def __len__(self):
         return len(self.images)
 
     def __getitem__(self, id: int) -> tuple[torch.Tensor, torch.Tensor]:
         filename = self.images[id]["file_name"]
         image_id = self.images[id]["id"]
-        image = Image.open(os.path.join(IMG_SUBFOLDER, filename)).convert("RGB")
+        image = Image.open(
+                           os.path.join(
+                                IMG_SUBFOLDER,
+                                filename
+                                )
+                          ).convert("RGB")
         w, h = image.size
         image = image.resize((SIZE, SIZE))
         image = 1.0 - functional.to_tensor(image)
@@ -47,11 +53,14 @@ class DocLayNetDataset(Dataset):
         xScale, yScale = (SIZE/w, SIZE/h)
         for ann in self.img_annotations[image_id]:
             x, y, w, h = ann["bbox"]
-            x, y, w, h = int(x*xScale), int(y*yScale), int(w*xScale), int(h*yScale)
+            x = int(x*xScale)
+            y = int(y*yScale)
+            w = int(w*xScale)
+            h = int(h*yScale)
             y2 = min(y+h, SIZE)
             x2 = min(x+w, SIZE)
-            if ann["category_id"]==9:
-                maskTemp = (target[y:y2, x:x2]==0)
+            if ann["category_id"] == 9:
+                maskTemp = (target[y:y2, x:x2] == 0)
                 target[y:y2, x:x2][maskTemp] = classMap[ann["category_id"]]
             else:
                 target[y:y2, x:x2] = classMap[ann["category_id"]]
@@ -59,14 +68,19 @@ class DocLayNetDataset(Dataset):
 
 
 class ConvBlock(nn.Module):
-    def __init__(self, in_ch: int, out_ch: int, kernel_size=3, stride=1, padding=1) -> None:
+    def __init__(self,
+                 in_ch: int,
+                 out_ch: int,
+                 kernel_size=3,
+                 stride=1,
+                 padding=1) -> None:
         super().__init__()
         self.cnn = nn.Sequential(
             nn.Conv2d(in_ch, out_ch, kernel_size, stride, padding=padding),
             nn.BatchNorm2d(out_ch),
             nn.LeakyReLU(0.1)
         )
-    
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.cnn(x)
 
@@ -75,7 +89,7 @@ class UNETBasedModel(nn.Module):
     def __init__(self):
         super().__init__()
         self.dropout = nn.Dropout2d(p=0.3)
-        self.maxpool = nn.MaxPool2d((2,2))
+        self.maxpool = nn.MaxPool2d((2, 2))
 
         self.encoderI = nn.Sequential(
             ConvBlock(3, 32),
@@ -95,25 +109,25 @@ class UNETBasedModel(nn.Module):
             self.dropout
         )
 
-        self.decoderUpIV = nn.ConvTranspose2d(512,256,2, stride=2)
+        self.decoderUpIV = nn.ConvTranspose2d(512, 256, 2, stride=2)
         self.decoderConvIV = nn.Sequential(
             ConvBlock(512, 256),
             self.dropout
         )
-        self.decoderUpIII = nn.ConvTranspose2d(256,128,2, stride=2)
+        self.decoderUpIII = nn.ConvTranspose2d(256, 128, 2, stride=2)
         self.decoderConvIII = nn.Sequential(
             ConvBlock(256, 128),
         )
-        self.decoderUpII = nn.ConvTranspose2d(128,64,2, stride=2)
+        self.decoderUpII = nn.ConvTranspose2d(128, 64, 2, stride=2)
         self.decoderConvII = nn.Sequential(
             ConvBlock(128, 64),
         )
-        self.decoderUpI = nn.ConvTranspose2d(64,32,2, stride=2)
+        self.decoderUpI = nn.ConvTranspose2d(64, 32, 2, stride=2)
         self.decoderConvI = nn.Sequential(
             ConvBlock(64, 32),
         )
         self.head = nn.Conv2d(32, CLASSES, kernel_size=1, stride=1)
-    
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
             Forward pass
@@ -144,6 +158,3 @@ class UNETBasedModel(nn.Module):
         # 512x512
 
         return self.head(d1)
-
-
-

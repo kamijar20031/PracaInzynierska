@@ -1,15 +1,22 @@
-import os 
-from pipeline.consts import *
+from pipeline.consts import UNET_MODEL, OCR_MODEL, VOCAB_FILE
 from segmenty.UNet.inferenceUtils.masks import getPredictionMasks
 from pipeline.utils.page import Page
-from utils.others import naturalSort
-from pipeline.utils.docs import *
+from pipeline.utils.docs import Document
 from segmenty.UNet.model.modelManager import UNetModelManager
 from zdania.model.modelManager import OCRModelManager
 import pymupdf
-from utils.messages import *
+from utils.messages import Message, MessageTypes
+from PIL import Image
+from pathlib import Path
+from typing import Callable
+from numpy.typing import NDArray
+import numpy as np
 
-def getImagesFromFile(inputPath: Path, callback: Callable[[Message], None] | None) -> list[Image.Image]:
+
+def getImagesFromFile(
+        inputPath: Path,
+        callback: Callable[[Message], None] | None
+        ) -> list[Image.Image]:
     """
         Helper function that loads an image from a file
     """
@@ -26,13 +33,19 @@ def getImagesFromFile(inputPath: Path, callback: Callable[[Message], None] | Non
             callback(msg)
     return images
 
+
 class OCRPipeline:
 
     def __init__(self):
         UNetModelManager.init(UNET_MODEL)
         OCRModelManager.init(OCR_MODEL, VOCAB_FILE)
 
-    def process(self, inputPath: Path, outputPath: Path,  callback: Callable[[Message], None] | None  = None) -> str:
+    def process(
+            self,
+            inputPath: Path,
+            outputPath: Path,
+            callback: Callable[[Message], None] | None = None
+            ) -> str:
         """
             Processing each page of the document and creating the epub file.
         """
@@ -56,4 +69,3 @@ class OCRPipeline:
             msg = Message(MessageTypes.SavingEpub, 0)
             callback(msg)
         return document.createEBook()
-

@@ -1,7 +1,6 @@
 services:
   frontend:
-    build: 
-      context: ./frontend
+    image: ghcr.io/kamijar20031/converter-frontend:latest
     ports:
       - "5300:80"
     depends_on:
@@ -10,8 +9,7 @@ services:
     restart: unless-stopped
 
   backend:
-    build:
-      context: ./python
+    image: ghcr.io/kamijar20031/converter-backend:latest
     ports:
       - "8000:3500"
     restart: unless-stopped

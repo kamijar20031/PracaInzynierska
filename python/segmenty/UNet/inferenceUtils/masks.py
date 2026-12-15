@@ -1,10 +1,10 @@
 import numpy as np
-from enum import Enum
 from segmenty.UNet.model.modelManager import UNetModelManager
 from collections import defaultdict
 from utils.consts import DocType
 from numpy.typing import NDArray
 from PIL import Image
+
 
 class Masks:
     """
@@ -20,20 +20,39 @@ class Masks:
         self.predTop = pred
         self.predLogits = predLogits
 
-    def addMaskF(self, fromMask: DocType, toMask: DocType, threshold: float) -> None:
+    def addMaskF(self,
+                 fromMask: DocType,
+                 toMask: DocType,
+                 threshold: float
+                 ) -> None:
         """
             Legacy function for applying mask modificaition.
             Might be helpful later
         """
-        temp = ((self.predTop[0] == fromMask.value) & (self.predTop[1] == toMask.value) & ((self.predLogits[0] - self.predLogits[1]) <threshold))
+        temp = (
+                (self.predTop[0] == fromMask.value)
+                & (self.predTop[1] == toMask.value)
+                & ((self.predLogits[0] - self.predLogits[1]) < threshold)
+               )
         self.masks[toMask.value].append(temp)
 
-    def addMaskS(self, fromMask1: DocType, fromMask2: DocType, toMask: DocType, threshold: float) -> None:
+    def addMaskS(
+                 self,
+                 fromMask1: DocType,
+                 fromMask2: DocType,
+                 toMask: DocType,
+                 threshold: float
+                ) -> None:
         """
             Legacy function for applying mask modificaition.
             Might be helpful later
         """
-        temp = ((self.predTop[0] == fromMask1.value) & (self.predTop[1] == fromMask2.value) & (self.predTop[2]==toMask.value) & ((self.predLogits[0] - self.predLogits[2]) <threshold))
+        temp = (
+                (self.predTop[0] == fromMask1.value)
+                & (self.predTop[1] == fromMask2.value)
+                & (self.predTop[2] == toMask.value)
+                & ((self.predLogits[0] - self.predLogits[2]) < threshold)
+               )
         self.masks[toMask.value].append(temp)
 
     def getMask(self, target: int) -> NDArray[np.bool]:
@@ -56,16 +75,15 @@ class Masks:
         return pred
 
 
-
 def getPredictionMasks(images: list[Image.Image]) -> list[NDArray[np.uint8]]:
     """
         Get prediction masks of document image with defined postprocessing
     """
     preds = []
-    predTopBatch, predLogitsBatch = UNetModelManager.getBatchPredictions(images)
+    res = UNetModelManager.getBatchPredictions(images)
     mask = Masks()
+    predTopBatch, predLogitsBatch = res
     for predTop, predLogits in zip(predTopBatch, predLogitsBatch):
-        # Do dalszego testowania, byc moze warto bedzie wywalic
         mask.passPred(predTop, predLogits)
         # mask.addMaskF(DocType.FORMULA,DocType.BACKGROUND,3)
         # mask.addMaskF(DocType.TEXT,DocType.BACKGROUND,2)

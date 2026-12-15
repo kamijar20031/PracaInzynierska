@@ -3,6 +3,7 @@ from threading import Lock, Thread
 from typing import Callable, Any
 from time import sleep
 
+
 class Timer:
     """
         A timer class used for timed jobs.
@@ -16,7 +17,8 @@ class Timer:
 
     def getDeadlineTime(self, timeout: int) -> float:
         """
-            Get current time increased by a timeout amount, suited for scheduling a command
+            Get current time increased by a timeout amount,
+            suited for scheduling a command
         """
         return self.time + timeout
 
@@ -24,21 +26,22 @@ class Timer:
         """
             Create a scheduled job with a specific timeout expressed in minutes
         """
-        if timeout!=0:
+        if timeout != 0:
             with self.lock:
                 deadline = self.getDeadlineTime(timeout)
                 job = TimedJob(deadline, command)
                 self.jobs.append(job)
         else:
             command()
-    
+
     def workAndSleep(self) -> None:
         """
-            Main worker function that just sleeps and calls commands when their deadline is due
+            Main worker function that just sleeps
+            and calls commands when their deadline is due
         """
         while True:
             with self.lock:
-                self.time+=1
+                self.time += 1
                 for job in self.jobs:
                     if self.time >= job.deadline:
                         job.cmd()

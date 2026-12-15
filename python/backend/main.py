@@ -1,11 +1,10 @@
 from contextlib import asynccontextmanager
-from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from backend.jobs import JobManager
 from backend.worker import ConversionWorker
-from utils.consts import *
+from utils.consts import UPLOAD_FOLDER, RESULT_FOLDER
 from uuid import uuid4
 import os
 
@@ -13,6 +12,7 @@ if not os.path.exists(UPLOAD_FOLDER):
     os.mkdir(UPLOAD_FOLDER)
 if not os.path.exists(RESULT_FOLDER):
     os.mkdir(RESULT_FOLDER)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -30,6 +30,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 @app.get("/")
 def root():
@@ -68,7 +69,12 @@ def get_job(job_id: str):
     job = app.state.jobs.get(job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Nie znaleziono zadania")
-    return {"job_id": job.id, "status": job.status, "progress": job.progress, "error": job.error, "step": job.step.value}
+    return {
+        "job_id": job.id,
+        "status": job.status,
+        "progress": job.progress,
+        "error": job.error,
+        "step": job.step.value}
 
 
 @app.get("/jobs/{job_id}/download")
@@ -80,11 +86,18 @@ def download_result(job_id: str):
     if job is None:
         raise HTTPException(status_code=404, detail="Nie znaleziono zadania")
     if job.status != "completed":
-        raise HTTPException(status_code=409,detail="Konwersja nie została jeszcze zakończona")
+        raise HTTPException(
+            status_code=409,
+            detail="Konwersja nie została jeszcze zakończona")
     if not job.outputPath or not job.outputPath.exists():
-        raise HTTPException(status_code=404,detail="Plik wynikowy nie istnieje")
-    if job.filename!="NoTitle.epub":
+        raise HTTPException(
+            status_code=404,
+            detail="Plik wynikowy nie istnieje")
+    if job.filename != "NoTitle.epub":
         filename = job.filename
     else:
         filename = f"{job.origFilename[:-3]}.epub"
-    return FileResponse(path=job.outputPath, media_type="application/epub+zip", filename=filename)
+    return FileResponse(
+            path=job.outputPath,
+            media_type="application/epub+zip",
+            filename=filename)

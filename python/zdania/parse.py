@@ -4,6 +4,7 @@ import re
 import random
 from typing import Generator
 
+
 def cleanText(text: str) -> str:
     """
         Remove unnecessary text from articles
@@ -19,6 +20,7 @@ def cleanText(text: str) -> str:
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 
+
 def parseWiki(path: str) -> Generator:
     """
         Generator for wikipedia pages.
@@ -33,21 +35,22 @@ def parseWiki(path: str) -> Generator:
             yield text
             elem.clear()
 
+
 with open("wynik.txt", "w") as f:
     for i, text in enumerate(parseWiki("plwiki.xml")):
         words = text.split()
         sentences = []
         j = 0
         while j < len(words):
-            size = random.randint(1,20)
+            size = random.randint(1, 20)
             sentences.append(" ".join(words[j:j+size]))
-            j+=size
+            j += size
         for sentence in sentences:
-            if sentence!=" " and sentence!="":
-                while sentence[-1] ==" ":
+            if sentence != " " and sentence != "":
+                while sentence[-1] == " ":
                     sentence = sentence[:-1]
                 while sentence[0] == " ":
                     sentence = sentence[1:]
                 f.write(f"{sentence}\n")
-        if i>1000:
-            break;
+        if i > 1000:
+            break

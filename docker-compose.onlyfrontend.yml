@@ -1,7 +1,6 @@
 services:
   frontend:
-    build: 
-      context: ./frontend
+    image: ghcr.io/kamijar20031/converter-frontend:latest
     ports:
       - "5300:80"
     restart: unless-stopped

@@ -1,6 +1,7 @@
 from enum import Enum
 from dataclasses import dataclass
 
+
 class MessageTypes(Enum):
     """
         Enum class for callback messaging
@@ -10,6 +11,7 @@ class MessageTypes(Enum):
     ParsingPages = 2
     ProcessingEpub = 3
     SavingEpub = 4
+
 
 @dataclass
 class Message:

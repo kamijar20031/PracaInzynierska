@@ -1,5 +1,5 @@
-from segmenty.UNet.consts import *
-from utils.consts import *
+from utils.consts import PROJECT_ROOT
+from pathlib import Path
 
 OCR_HEIGHT = 32
 OCR_WIDTH = 1024

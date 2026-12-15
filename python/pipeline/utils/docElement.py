@@ -1,6 +1,7 @@
-from utils.consts import *
+from utils.consts import DocType
 from dataclasses import dataclass
 from typing import Any
+
 
 @dataclass
 class DocElement:

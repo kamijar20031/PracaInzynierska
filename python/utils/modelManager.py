@@ -1,5 +1,6 @@
 import torch
 
+
 class ModelManager:
     """
         Base class for model managers,

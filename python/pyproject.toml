@@ -8,7 +8,6 @@ version = "1.0.0"
 description = "Gotowy pipeline dla systemu kownwersji skanów w .pdf na pliki .epub"
 requires-python = ">=3.12.11"
 
-# Lista powstala z pipdeptree
 dependencies = [
     "aiohttp",
     "anyascii",
@@ -37,6 +36,9 @@ dependencies = [
     "xxhash",
 ]
 
+[dependency-groups]
+dev = ["flake8", "mypy"]
+
 [tool.setuptools.packages.find]
 where = ["."]
 
@@ -45,3 +47,4 @@ pipeline = ["*.pt", "*.pkl"]
 
 [tool.mypy]
 ignore_missing_imports = true
+pretty = true

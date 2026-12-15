@@ -1,28 +1,27 @@
 import torch
 import torch.nn as nn
-import editdistance
 from PIL import Image
 from torchvision import transforms
+import torchvision.transforms.functional as functional
 from torch.utils.data import Dataset, random_split, Subset
-import os
-import random
-import pickle
 import numpy as np
-from zdania.utils.model import *
-from zdania.utils.consts import *
+from zdania.utils.model import resizeWithPad
 from typing import Callable
 from numpy.typing import NDArray
 
-# Ładowanie danych 
+
+# Ładowanie danych
 class OCRDataset(Dataset):
 
-    def __init__(self, _transforms: list[Callable[[Image.Image], Image.Image]] | None = None) -> None:
+    def __init__(self,
+                 _transforms: list[Callable[[Image.Image],
+                                   Image.Image]] | None = None) -> None:
         temp: list[Callable[[Image.Image], Image.Image]] = _transforms or []
         self._loadDataset()
         self._arrangeDataset()
         self._prepareEncoding()
         self._transforms = transforms.Compose([*temp])
-        
+
     def __len__(self) -> int:
         return len(self.paths)
 
@@ -33,7 +32,11 @@ class OCRDataset(Dataset):
         self.idx_to_char: dict[int, str] = {0: "<BLANK>"}
         for id, char in enumerate(sorted(self.vocab), start=1):
             self.idx_to_char[id] = char
-        self.char_to_idx: dict[str, int] = {char:idx for idx, char in self.idx_to_char.items() if char != "<BLANK>"}
+        self.char_to_idx: dict[str, int] = {
+                char: idx
+                for idx, char in self.idx_to_char.items()
+                if char != "<BLANK>"
+            }
 
     def _loadDataset(self) -> None:
         """
@@ -49,17 +52,27 @@ class OCRDataset(Dataset):
             label = splitS[0].rstrip('\n')
             self.dataset.append((file, label))
             self.vocab.update(list(label))
-            if len(label)>self.maxLength:
+            if len(label) > self.maxLength:
                 self.maxLength = len(label)
 
     def _arrangeDataset(self) -> None:
         """
             Divide the dataset into paths and labels
         """
-        self.paths: NDArray[np.str_] = np.array([x[0] for x in self.dataset], dtype=str)
-        self.labels: NDArray[np.str_] = np.array([x[1] for x in self.dataset], dtype=str)
+        self.paths: NDArray[np.str_] = np.array([
+                x[0] for x in self.dataset
+            ],
+            dtype=str)
+        self.labels: NDArray[np.str_] = np.array([
+                x[1] for x in self.dataset
+            ],
+            dtype=str)
 
-    def split(self, rate: float) -> list[Subset[tuple[torch.Tensor, torch.Tensor]]]:
+    def split(
+              self,
+              rate: float
+             ) -> list[Subset[tuple[torch.Tensor,
+                                    torch.Tensor]]]:
         """
             Training/validation split
         """
@@ -73,7 +86,10 @@ class OCRDataset(Dataset):
         """
         path: str = self.paths[idx]
         label: str = self.labels[idx]
-        torchlabel = torch.tensor([self.char_to_idx[c] for c in label], dtype=torch.long)
+        torchlabel = torch.tensor([
+                self.char_to_idx[c] for c in label
+            ],
+            dtype=torch.long)
         image = Image.open(path).convert("RGB")
         image = resizeWithPad(image)
         image = self._transforms(image)
@@ -95,26 +111,26 @@ class ConvBlock(nn.Module):
     def forward(self, x) -> torch.Tensor:
         return self.block(x)
 
+
 class OCRModel(nn.Module):
     def __init__(self, num_classes) -> None:
         super().__init__()
         self.cnn = nn.Sequential(
             # Wzor: Out = floor((In + 2Pad - Ker)/Stride) + 1
             # 1024x32
-            ConvBlock(3,16),
-            ConvBlock(16,32),
+            ConvBlock(3, 16),
+            ConvBlock(16, 32),
             # 1024 x 32
-            nn.MaxPool2d((2,2)),
+            nn.MaxPool2d((2, 2)),
             # 512 x 16
-            ConvBlock(32,64),
-            ConvBlock(64,96),
+            ConvBlock(32, 64),
+            ConvBlock(64, 96),
             # 512 x 16
-            ConvBlock(96,128),
-            ConvBlock(128,256),
-            nn.MaxPool2d((2,2)),
+            ConvBlock(96, 128),
+            ConvBlock(128, 256),
+            nn.MaxPool2d((2, 2)),
             # 256 x 8
-            ConvBlock(256,512),
-            
+            ConvBlock(256, 512),
         )
         self.blstm = nn.LSTM(
             input_size=512,
@@ -140,7 +156,7 @@ class OCRModel(nn.Module):
         x = self.cnn(x)
         x = self.pool(x)
         batch, channels, height, width = x.shape
-        x = x.permute(0,3,1,2)
+        x = x.permute(0, 3, 1, 2)
         x = x.reshape(batch, width, channels*height)
         # BLSTM dostaje: batch, sequence_width, sequence_parameters
         x, _ = self.blstm(x)

@@ -2,7 +2,12 @@ import numpy as np
 from pipeline.utils.docElement import DocElement
 from numpy.typing import NDArray
 
-def XYCut(e: list[DocElement], width: int, height: int, gap: int) -> list[DocElement]:
+
+def XYCut(
+        e: list[DocElement],
+        width: int,
+        height: int,
+        gap: int) -> list[DocElement]:
     """
         Function that sorts DocElements into reading order
     """
@@ -10,19 +15,26 @@ def XYCut(e: list[DocElement], width: int, height: int, gap: int) -> list[DocEle
         """
             Find gap locations from vertical projection
         """
-        if proj[0]==0 or proj[-1]==0:
-            indices = np.where(proj==1)[0]
-            if proj[0]==0:
+        if proj[0] == 0 or proj[-1] == 0:
+            indices = np.where(proj == 1)[0]
+            if proj[0] == 0:
                 proj[:indices[0]+1] = 1
-            if proj[-1]==0:
+            if proj[-1] == 0:
                 proj[indices[-1]-1:] = 1
-        edges = np.diff(np.pad(proj, (1,1), constant_values=(1,1)))
-        starts = np.where(edges==-1)[0]
-        ends = np.where(edges==1)[0]
-        return [(start+offset, end+offset) for start, end in zip(starts, ends) if end-start >=gap]
+        edges = np.diff(np.pad(proj, (1, 1), constant_values=(1, 1)))
+        starts = np.where(edges == -1)[0]
+        ends = np.where(edges == 1)[0]
+        return [(start+offset, end+offset)
+                for start, end in zip(starts, ends)
+                if end-start >= gap]
     results = []
 
-    def separateElements(elements: list[DocElement], gaps: list[int], vertical: bool, start: int, end: int) -> tuple[list[list[DocElement]], list[int], list[int]]:
+    def separateElements(
+            elements: list[DocElement],
+            gaps: list[int],
+            vertical: bool,
+            start: int,
+            end: int) -> tuple[list[list[DocElement]], list[int], list[int]]:
         """
             Separate elements to sections divided by gaps
         """
@@ -36,15 +48,17 @@ def XYCut(e: list[DocElement], width: int, height: int, gap: int) -> list[DocEle
                     separated[i].append(element)
                     break
         prevStart = start
-        prevMiddle = 0
-        flag = False
         for middle in gaps:
             separatedStarts.append(prevStart)
             separatedEnds.append(middle)
             prevStart = middle
         return separated, separatedStarts, separatedEnds
 
-    def getBboxProjection(elements: list[DocElement], start: int, end: int, vertical: bool) -> NDArray[np.bool]:
+    def getBboxProjection(
+            elements: list[DocElement],
+            start: int,
+            end: int,
+            vertical: bool) -> NDArray[np.bool]:
         """
             Get binary vertical BBox projection
         """
@@ -56,7 +70,14 @@ def XYCut(e: list[DocElement], width: int, height: int, gap: int) -> list[DocEle
             proj[relStart:relEnd] = 1
         return proj
 
-    def r(elements: list[DocElement], x0: int, y0: int, x1: int, y1: int, vertical: bool, start=False) -> bool:
+    def r(
+            elements: list[DocElement],
+            x0: int,
+            y0: int,
+            x1: int,
+            y1: int,
+            vertical: bool,
+            start=False) -> bool:
         """
             Recursive division of elements by found gaps
         """
@@ -65,18 +86,19 @@ def XYCut(e: list[DocElement], width: int, height: int, gap: int) -> list[DocEle
         if vertical:
             val1 = y0
             val2 = y1
-        w = x1-x0
-        h = y1-y0
-        if len(elements)==1:
+        w = x1 - x0
+        h = y1 - y0
+        if len(elements) == 1:
             results.extend(elements)
             return True
-        if not elements or w<30 or h<30:
+        if not elements or w < 30 or h < 30:
             return False
         proj = getBboxProjection(elements, val1, val2, vertical)
         gaps = getGaps(proj, val1)
         if gaps:
             mids = [(end+start)//2 for (start, end) in gaps]
-            separated, starts, ends = separateElements(elements, mids, vertical, val1, val2)
+            c = separateElements(elements, mids, vertical, val1, val2)
+            separated, starts, ends = c
             for i, group in enumerate(separated):
                 if vertical:
                     r(group, x0, starts[i], x1, ends[i], False)

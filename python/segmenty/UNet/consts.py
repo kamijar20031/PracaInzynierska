@@ -7,4 +7,3 @@ IMG_SUBFOLDER = f"../PNG_SPLIT_{percent}"
 
 SIZE = 416
 CLASSES = 5
-

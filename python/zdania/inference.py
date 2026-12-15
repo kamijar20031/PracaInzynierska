@@ -1,7 +1,5 @@
-from torchvision import transforms
-import torch
 from zdania.model.modelManager import OCRModelManager
-import os 
+import os
 from PIL import Image
 
 OCRModelManager.init("model.pt", "vocab.pkl")

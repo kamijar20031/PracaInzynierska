@@ -1,9 +1,17 @@
 import torch
-from zdania.utils.model import *
+from zdania.utils.model import decodeText, CTCDecode
 import editdistance
 from typing import Sequence
 
-def collate_fn(batch: Sequence[tuple[torch.Tensor, torch.Tensor]]) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, tuple[torch.Tensor, ...]]:
+
+def collate_fn(
+    batch: Sequence[tuple[torch.Tensor, torch.Tensor]]
+) -> tuple[
+    torch.Tensor,
+    torch.Tensor,
+    torch.Tensor,
+    tuple[torch.Tensor, ...]
+]:
     """
         Helper that packs image and labels into batches
         (it's needed as labels have different legnths)
@@ -17,7 +25,9 @@ def collate_fn(batch: Sequence[tuple[torch.Tensor, torch.Tensor]]) -> tuple[torc
     labelsConcat = torch.cat(labels)
     return imagesT, labelsConcat, label_lengths, labels
 
-def calculateCer(outputs: torch.Tensor, labels: torch.Tensor, idx_to_char: dict[int, str], blank: int = 0) -> float:
+
+def calculateCer(outputs: torch.Tensor, labels: torch.Tensor,
+                 idx_to_char: dict[int, str], blank: int = 0) -> float:
     """
         Calculate Character Error Rate using editdistance
     """
@@ -32,4 +42,4 @@ def calculateCer(outputs: torch.Tensor, labels: torch.Tensor, idx_to_char: dict[
         targetText = decodeText(targetTokens, idx_to_char)
         tdistance += editdistance.eval(predText, targetText)
         tchars += len(targetText)
-    return tdistance / max(tchars,1)
+    return tdistance / max(tchars, 1)

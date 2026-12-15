@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 from threading import Lock
-from utils.messages import *
-import time
+from utils.messages import MessageTypes
 from typing import Callable, Any
+
 
 @dataclass
 class Job:
@@ -15,11 +15,12 @@ class Job:
     inputPath: Path
     outputPath: Path
     origFilename: str
-    fileName : str = "NoTitle.epub"
+    fileName: str = "NoTitle.epub"
     status: str = "queued"
     step: MessageTypes = MessageTypes.NotStarted
     progress: float = 0
     error: str | None = None
+
 
 class JobManager:
     """
@@ -29,11 +30,19 @@ class JobManager:
         self.jobs: dict[str, Job] = {}
         self.lock = Lock()
 
-    def create(self, inputPath: Path, outputPath: Path, origFilename: str) -> Job:
+    def create(
+            self,
+            inputPath: Path,
+            outputPath: Path,
+            origFilename: str) -> Job:
         """
             Create a job and add it to the dict
         """
-        job = Job(id=str(uuid4()), inputPath=inputPath, outputPath=outputPath, origFilename=origFilename)
+        job = Job(
+            id=str(uuid4()),
+            inputPath=inputPath,
+            outputPath=outputPath,
+            origFilename=origFilename)
         with self.lock:
             self.jobs[job.id] = job
         return job
@@ -53,6 +62,7 @@ class JobManager:
         if job:
             for key, value in kwargs.items():
                 setattr(job, key, value)
+
 
 @dataclass
 class TimedJob:

@@ -2,10 +2,11 @@ from segmenty.UNet.model.model import UNETBasedModel
 from PIL import Image
 import torchvision.transforms.functional as functional
 import torch
-from segmenty.UNet.consts import *
+from segmenty.UNet.consts import SIZE
 from utils.modelManager import ModelManager
 import numpy as np
 from numpy.typing import NDArray
+
 
 def prepareImage(image: Image.Image) -> torch.Tensor:
     """
@@ -15,11 +16,13 @@ def prepareImage(image: Image.Image) -> torch.Tensor:
     imageTensor = 1.0 - functional.to_tensor(image)
     return imageTensor.unsqueeze(0)
 
+
 class UNetModelManager(ModelManager):
     """
         Class that manages the UNet model
     """
     model = None
+
     @classmethod
     def init(cls, file: str) -> None:
         """
@@ -45,7 +48,12 @@ class UNetModelManager(ModelManager):
         return batch
 
     @classmethod
-    def getBatchPredictions(cls, images: list[Image.Image]) -> tuple[NDArray[np.float32], NDArray[np.float32]]:
+    def getBatchPredictions(cls,
+                            images: list[Image.Image]
+                            ) -> tuple[
+                                      NDArray[np.float32],
+                                      NDArray[np.float32]
+                                     ]:
         """
             Get bached predictions
         """

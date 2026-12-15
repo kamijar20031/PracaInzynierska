@@ -4,8 +4,8 @@ from zdania.utils.model import CTCDecode, decodeText, prepareImage
 import pickle
 from zdania.model.model import OCRModel
 from html import escape
-from pathlib import Path
 from PIL import Image
+
 
 class OCRModelManager(ModelManager):
     """
@@ -13,6 +13,7 @@ class OCRModelManager(ModelManager):
     """
     model: OCRModel | None = None
     decodeDict: dict[int, str] | None = None
+
     @classmethod
     def init(cls, modelFile: str, vocabFile: str) -> None:
         """
@@ -21,7 +22,9 @@ class OCRModelManager(ModelManager):
         char_to_idx: dict[str, int] = {}
         with open(vocabFile, "rb") as f:
             char_to_idx = pickle.load(f)
-        idx_to_char: dict[int, str] = {idx: char for char, idx in char_to_idx.items()}
+        idx_to_char: dict[int, str] = {
+            idx: char for char, idx in char_to_idx.items()
+        }
         idx_to_char[0] = "<BLANK>"
         model = OCRModel(len(char_to_idx) + 1)
         model.load_state_dict(torch.load(modelFile, map_location=cls.device))
