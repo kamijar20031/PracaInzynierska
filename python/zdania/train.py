@@ -49,7 +49,7 @@ lossFn = torch.nn.CTCLoss(blank=0, zero_infinity=True)
 scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
                                                        optimizer,
                                                        factor=0.9,
-                                                       patience=patience/2
+                                                       patience=int(patience/2)
                                                       )
 scaler = GradScaler("cuda")
 
