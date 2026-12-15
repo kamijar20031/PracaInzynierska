@@ -21,7 +21,7 @@ jobs:
           uv sync
 
       - name: Flake8
-        run: uv run flake8 -v .
+        run: uv run flake8 -v . --exclude ".venv"
 
       - name: MyPy
         run: uv run mypy .
