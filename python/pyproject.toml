@@ -36,18 +36,8 @@ dependencies = [
     "xxhash",
 ]
 
-[tool.uv.sources]
-torch = [{index = "cpu"}]
-torchvision = [{index = "cpu"}]
-torchaudio = [{index = "cpu"}]
-
-[[tool.uv.index]]
-name = "cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
-
 [dependency-groups]
-dev = ["flake8", "mypy"]
+dev = ["flake8", "mypy", "pytest"]
 
 [tool.setuptools.packages.find]
 where = ["."]
