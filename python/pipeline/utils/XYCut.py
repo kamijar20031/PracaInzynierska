@@ -3,8 +3,7 @@ from pipeline.utils.docElement import DocElement
 from numpy.typing import NDArray
 
 
-
-def getGaps(proj: NDArray[np.bool], offset: int):
+def getGaps(proj: NDArray[np.bool], offset: int, gap: int):
     """
         Find gap locations from vertical projection
     """
@@ -20,7 +19,7 @@ def getGaps(proj: NDArray[np.bool], offset: int):
     return [(start+offset, end+offset)
             for start, end in zip(starts, ends)
             if end-start >= gap]
-    
+
 
 def separateElements(
         elements: list[DocElement],
@@ -47,6 +46,7 @@ def separateElements(
         prevStart = middle
     return separated, separatedStarts, separatedEnds
 
+
 def getBboxProjection(
         elements: list[DocElement],
         start: int,
@@ -64,8 +64,6 @@ def getBboxProjection(
     return proj
 
 
-
-
 def XYCut(
         e: list[DocElement],
         width: int,
@@ -75,6 +73,7 @@ def XYCut(
         Function that sorts DocElements into reading order
     """
     results = []
+
     def r(
             elements: list[DocElement],
             x0: int,
@@ -99,7 +98,7 @@ def XYCut(
         if not elements or w < 30 or h < 30:
             return False
         proj = getBboxProjection(elements, val1, val2, vertical)
-        gaps = getGaps(proj, val1)
+        gaps = getGaps(proj, val1, gap)
         if gaps:
             mids = [(end+start)//2 for (start, end) in gaps]
             c = separateElements(elements, mids, vertical, val1, val2)
