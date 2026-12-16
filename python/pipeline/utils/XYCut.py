@@ -3,9 +3,12 @@ from pipeline.utils.docElement import DocElement
 from numpy.typing import NDArray
 
 
-def getGaps(proj: NDArray[np.bool], offset: int, gap: int):
+def getGaps(
+        proj: NDArray[np.bool],
+        offset: int,
+        gap: int) -> list[tuple[int, int]]:
     """
-        Find gap locations from vertical projection
+        Find gap locations from projection
     """
     if proj[0] == 0 or proj[-1] == 0:
         indices = np.where(proj == 1)[0]
@@ -13,7 +16,8 @@ def getGaps(proj: NDArray[np.bool], offset: int, gap: int):
             proj[:indices[0]+1] = 1
         if proj[-1] == 0:
             proj[indices[-1]-1:] = 1
-    edges = np.diff(np.pad(proj, (1, 1), constant_values=(1, 1)))
+    intProj = proj.astype(np.int8)
+    edges = np.diff(np.pad(intProj, (1, 1), constant_values=(1, 1)))
     starts = np.where(edges == -1)[0]
     ends = np.where(edges == 1)[0]
     return [(start+offset, end+offset)
@@ -90,12 +94,10 @@ def XYCut(
         if vertical:
             val1 = y0
             val2 = y1
-        w = x1 - x0
-        h = y1 - y0
         if len(elements) == 1:
             results.extend(elements)
             return True
-        if not elements or w < 30 or h < 30:
+        if not elements:
             return False
         proj = getBboxProjection(elements, val1, val2, vertical)
         gaps = getGaps(proj, val1, gap)

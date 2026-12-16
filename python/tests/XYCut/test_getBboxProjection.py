@@ -7,7 +7,7 @@ import numpy as np
     (0, 21, False, 21), (0, 26, True, 24),
     (0, 14, True, 13)])
 def test_projectionCount(
-        DocElementList,
+        docElementList,
         start: int,
         end: int,
         vertical: bool,
@@ -16,4 +16,4 @@ def test_projectionCount(
         Test just the amount of projection found
     """
     assert np.sum(getBboxProjection(
-        DocElementList, start, end, vertical)) == count
+        docElementList, start, end, vertical)) == count
