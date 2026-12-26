@@ -42,7 +42,7 @@ def root():
 
 
 @app.post("/jobs", status_code=202)
-def create_job(file: UploadFile = File(...)):
+def createJob(file: UploadFile = File(...)):
     """
         Endpoint for creating new jobs and receing the .pdf file
     """
@@ -50,39 +50,39 @@ def create_job(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="Wymagany jest plik PDF")
     jobs = app.state.jobs
     worker = app.state.worker
-    job_id = str(uuid4())
-    inputPath = UPLOAD_FOLDER / f"{job_id}.pdf"
-    outputPath = RESULT_FOLDER / f"{job_id}.epub"
+    jobId = str(uuid4())
+    inputPath = UPLOAD_FOLDER / f"{jobId}.pdf"
+    outputPath = RESULT_FOLDER / f"{jobId}.epub"
     with inputPath.open("wb") as destination:
         while chunk := file.file.read(1024 * 1024):
             destination.write(chunk)
     job = jobs.create(inputPath, outputPath, file.filename)
     worker.submit(job.id)
-    return {"job_id": job.id, "status": job.status}
+    return {"jobId": job.id, "status": job.status}
 
 
-@app.get("/jobs/{job_id}")
-def get_job(job_id: str):
+@app.get("/jobs/{jobId}")
+def getJobInfo(job_id: str):
     """
         Endpoint for getting old jobs by ID
     """
-    job = app.state.jobs.get(job_id)
+    job = app.state.jobs.get(jobId)
     if job is None:
         raise HTTPException(status_code=404, detail="Nie znaleziono zadania")
     return {
-        "job_id": job.id,
+        "jobId": job.id,
         "status": job.status,
         "progress": job.progress,
         "error": job.error,
         "step": job.step.value}
 
 
-@app.get("/jobs/{job_id}/download")
-def download_result(job_id: str):
+@app.get("/jobs/{jobId}/download")
+def download(jobId: str):
     """
         Backend for sending out the .epub file
     """
-    job = app.state.jobs.get(job_id)
+    job = app.state.jobs.get(jobId)
     if job is None:
         raise HTTPException(status_code=404, detail="Nie znaleziono zadania")
     if job.status != "completed":

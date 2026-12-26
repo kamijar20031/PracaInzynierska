@@ -3,32 +3,28 @@ from torch.amp import autocast, GradScaler
 from tqdm import tqdm
 import torch
 from torch.utils.data import DataLoader
-from segmenty.UNet.consts import COCO_VAL, COCO_TRAIN
-
+from segmenty.UNet.consts import COCO_VAL, COCO_TRAIN, epochs, lr, patience, batch_size, workers
+from utils.augment import randomNoise, randomBrightness, randomSharpen, randomBlur, randomContrast
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-print(device)
-print(torch.cuda.get_device_name(0))
-
-train_epochs = 100
-learning_rate = 0.0005
-patience = 10
-batch_size = 16
-train_workers = 10
-
 bestLoss = float("inf")
 counter = 0
-print("Przygotowywanie datasetu...")
 # Dataset
-trainDataset = DocLayNetDataset(COCO_TRAIN)
+trainDataset = DocLayNetDataset(
+    COCO_TRAIN,
+    _transforms=[
+        randomBrightness,
+        randomContrast,
+        randomNoise,
+        randomBlur,
+        randomSharpen
+        ])
 valDataset = DocLayNetDataset(COCO_VAL)
-
-print("Przygotowywanie DataLoader...")
 
 train_loader = DataLoader(trainDataset,
                           batch_size=batch_size,
                           shuffle=True,
-                          num_workers=train_workers,
+                          num_workers=workers,
                           pin_memory=True)
 val_loader = DataLoader(valDataset,
                         batch_size=batch_size,
@@ -36,12 +32,10 @@ val_loader = DataLoader(valDataset,
                         num_workers=0,
                         pin_memory=False)
 
-print("Przygotowywanie modelu...")
-
 model = UNETBasedModel()
 model.to(device)
 optimizer = torch.optim.AdamW(model.parameters(),
-                              lr=learning_rate,
+                              lr=lr,
                               weight_decay=0.01)
 scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
                                                        optimizer,
@@ -52,7 +46,7 @@ scaler = GradScaler("cuda")
 criterion = torch.nn.CrossEntropyLoss()
 last = 0
 print("Rozpoczecie trenowania...")
-for epoch in range(train_epochs):
+for epoch in range(epochs):
     model.train()
     epoch_loss = 0
     batch = 0

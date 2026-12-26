@@ -7,7 +7,7 @@ from zdania.utils.consts import (
     batch_size,
     train_epochs,
     split)
-from zdania.utils.augment import randomRotate, randomBrightness, randomSharpen
+from utils.augment import randomRotate, randomBrightness, randomSharpen
 from torch.utils.data import DataLoader
 from zdania.utils.others import calculateCer, collate_fn
 from torch.amp import GradScaler, autocast

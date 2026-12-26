@@ -7,6 +7,8 @@ from PIL import Image
 import os
 import torchvision.transforms.functional as functional
 from segmenty.UNet.consts import CLASSES, SIZE, IMG_SUBFOLDER
+from typing import Callable
+from torchvision import transforms
 
 classMap = {
     0: 0,       # BG
@@ -25,19 +27,29 @@ classMap = {
 
 
 class DocLayNetDataset(Dataset):
-    def __init__(self, filename: str) -> None:
+    def __init__(
+        self,
+        filename: str,
+        _transforms: list[
+                Callable[[Image.Image], Image.Image]
+            ] | None = None) -> None:
         with open(filename, "r") as file:
             data = json.load(file)
+        temp: list[Callable[[Image.Image], Image.Image]] = _transforms or []
         self.images = data["images"]
         annotations = data["annotations"]
         self.img_annotations = defaultdict(list)
         for ann in annotations:
             self.img_annotations[ann["image_id"]].append(ann)
+        self._transforms = transforms.Compose([*temp])
 
     def __len__(self):
         return len(self.images)
 
     def __getitem__(self, id: int) -> tuple[torch.Tensor, torch.Tensor]:
+        """
+            Magic method for getting a single item from the dataset
+        """
         filename = self.images[id]["file_name"]
         image_id = self.images[id]["id"]
         image = Image.open(
@@ -48,7 +60,8 @@ class DocLayNetDataset(Dataset):
                           ).convert("RGB")
         w, h = image.size
         image = image.resize((SIZE, SIZE))
-        image = 1.0 - functional.to_tensor(image)
+        image = self._transforms(image)
+        image = functional.to_tensor(image)
         target = torch.zeros(SIZE, SIZE, dtype=torch.long)
         xScale, yScale = (SIZE/w, SIZE/h)
         for ann in self.img_annotations[image_id]:
@@ -78,7 +91,7 @@ class ConvBlock(nn.Module):
         self.cnn = nn.Sequential(
             nn.Conv2d(in_ch, out_ch, kernel_size, stride, padding=padding),
             nn.BatchNorm2d(out_ch),
-            nn.LeakyReLU(0.1)
+            nn.LeakyReLU(0.1, inplace=True),
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

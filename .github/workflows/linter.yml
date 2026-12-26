@@ -10,7 +10,7 @@ jobs:
         working-directory: python
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: UV
         uses: astral-sh/setup-uv@v10.4.2

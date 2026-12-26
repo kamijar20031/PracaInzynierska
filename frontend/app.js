@@ -19,7 +19,7 @@ form.addEventListener("submit", async (event) => {
         const data = await response.json();
         if (!response.ok) 
             throw new Error(data.detail);
-        pollJob(data.job_id);
+        processJob(data.jobId);
         statusImg.innerHTML = `<img src='kitte.gif'></img>`
     }
     catch (error) 
@@ -29,7 +29,7 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
-async function pollJob(jobId)
+async function processJob(jobId)
 {
     try
     {
@@ -43,7 +43,7 @@ async function pollJob(jobId)
         {
             statusElement.innerHTML = "Zakończono!" + `<div id="statusBar"><div id="barFill" style='width:100%%;'></div></div>`
             const link = document.createElement("a");
-            link.href = `${API}/jobs/${job.job_id}/download`;
+            link.href = `${API}/jobs/${job.jobId}/download`;
             link.innerHTML = "<button>Pobierz</button>";
             statusElement.append(document.createElement("br"), link);
             statusImg.innerHTML = "";
@@ -57,7 +57,7 @@ async function pollJob(jobId)
             return;
         }
 
-        setTimeout(() => pollJob(jobId), 2000);
+        setTimeout(() => processJob(jobId), 2000);
     }
     catch (error)
     {

@@ -7,3 +7,9 @@ IMG_SUBFOLDER = f"../PNG_SPLIT_{percent}"
 
 SIZE = 416
 CLASSES = 5
+
+epochs = 100
+lr = 0.0005
+patience = 10
+batch_size = 16
+workers = 10

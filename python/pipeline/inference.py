@@ -11,7 +11,12 @@ from pathlib import Path
 from typing import Callable
 from numpy.typing import NDArray
 import numpy as np
+from concurrent.futures import ThreadPoolExecutor
+import torch
+import os
 
+torch.backends.cudnn.benchmark = True
+torch.set_num_threads(os.cpu_count())
 
 def getImagesFromFile(
         inputPath: Path,
@@ -34,11 +39,21 @@ def getImagesFromFile(
     return images
 
 
+def processPage(img: Image.Image, pred: NDArray[np.uint8]) -> Page:
+    """
+            Simple helper to pass the into the ThreadPool
+    """
+    page = Page(img, pred)
+    page.processImage()
+    return page
+
 class OCRPipeline:
 
     def __init__(self):
         UNetModelManager.init(UNET_MODEL)
         OCRModelManager.init(OCR_MODEL, VOCAB_FILE)
+
+
 
     def process(
             self,
@@ -52,17 +67,19 @@ class OCRPipeline:
         batchSize = 16
         pages: list[Page] = []
         imgs: list[Image.Image] = getImagesFromFile(inputPath, callback)
-        for i in range(0, len(imgs), batchSize):
-            batched: list[Image.Image] = imgs[i:i+batchSize]
-            preds: list[NDArray[np.uint8]] = getPredictionMasks(batched)
-            for j, (pred, img) in enumerate(zip(preds, batched)):
-                page = Page(img, pred)
-                page.processImage()
-                pages.append(page)
-                if callback:
-                    progress = (i+j)/(len(imgs))
-                    msg = Message(MessageTypes.ParsingPages, progress)
-                    callback(msg)
+        
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            for i in range(0, len(imgs), batchSize):
+                batched = imgs[i:i + batchSize]
+                preds = getPredictionMasks(batched)
+                futures = [executor.submit(processPage, img, pred) for img, pred in zip(batched, preds)]
+                for j, future in enumerate(futures):
+                    page = future.result()
+                    pages.append(page)
+                    if callback:
+                        progress = (i + j + 1) / len(imgs)
+                        callback(Message(MessageTypes.ParsingPages, progress))
+
         document = Document(pages, outputPath)
         document.process(callback)
         if callback:

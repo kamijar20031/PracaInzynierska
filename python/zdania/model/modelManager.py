@@ -5,12 +5,13 @@ import pickle
 from zdania.model.model import OCRModel
 from html import escape
 from PIL import Image
-
+from threading import Lock
 
 class OCRModelManager(ModelManager):
     """
         Class that manages the OCR model
     """
+    inferenceLock = Lock()
     model: OCRModel | None = None
     decodeDict: dict[int, str] | None = None
 
@@ -27,9 +28,10 @@ class OCRModelManager(ModelManager):
         }
         idx_to_char[0] = "<BLANK>"
         model = OCRModel(len(char_to_idx) + 1)
-        model.load_state_dict(torch.load(modelFile, map_location=cls.device))
         model.to(cls.device)
+        model.load_state_dict(torch.load(modelFile, map_location=cls.device))
         model.eval()
+        model.compile()
         cls.decodeDict = idx_to_char
         cls.model = model
         print("Initialized OCR Model")
@@ -56,10 +58,11 @@ class OCRModelManager(ModelManager):
         if cls.decodeDict is None:
             raise RuntimeError("Decoding dictionairy not initialized")
         batch = cls.prepareImageBatches(images)
-        with torch.no_grad():
-            output = cls.model(batch)
-            predictions = output.argmax(dim=2)
-            predictions = predictions.cpu().numpy()
+        with cls.inferenceLock:
+            with torch.inference_mode():
+                output = cls.model(batch)
+                predictions = output.argmax(dim=2)
+                predictions = predictions.cpu().numpy()
         texts: list[str] = []
         for prediction in predictions:
             tokens = CTCDecode(prediction)
