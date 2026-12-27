@@ -32,7 +32,7 @@ class OCRModelManager(ModelManager):
         model.to(cls.device)
         model.load_state_dict(torch.load(modelFile, map_location=cls.device))
         model.eval()
-        # model.compile()
+        model.compile()
         cls.decodeDict = idx_to_char
         cls.model = model
         print("Initialized OCR Model")

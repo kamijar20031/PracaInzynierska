@@ -32,7 +32,7 @@ class UNetModelManager(ModelManager):
         model.to(cls.device)
         model.load_state_dict(torch.load(file, map_location=cls.device))
         model.eval()
-        # model.compile()
+        model.compile()
         cls.model = model
         print("Initialized UNet Model")
 
