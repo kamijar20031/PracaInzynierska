@@ -10,7 +10,7 @@ services:
   backend:
     image: ghcr.io/kamijar20031/converter-backend-rocm-6-2:latest
     environment:
-    # Can be changed to different versions, depending on the GPU
+    # Can be changed to different architectures, depending on the GPU
       HSA_OVERRIDE_GFX_VERSION: "10.3.0"
     devices:
       - /dev/kfd

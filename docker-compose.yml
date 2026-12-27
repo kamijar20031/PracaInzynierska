@@ -9,9 +9,6 @@ services:
     restart: unless-stopped
 
   backend:
-    build:
-      context: python
-      dockerfile: Dockerfile.amd-rocm6.2
     image: ghcr.io/kamijar20031/converter-backend:latest
     ports:
       - "8000:3500"

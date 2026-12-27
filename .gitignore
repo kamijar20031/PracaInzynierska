@@ -10,7 +10,6 @@ modele
 zapisaneModele
 PNG_SPLIT*
 *.json
-*.pt
 *.pyc
 __pycache__
 *.keras
@@ -24,3 +23,6 @@ pracaInzynierska/slowa/generacjaSlow/wynik.txt
 *.egg-info
 *.epub
 uv.lock
+python/segmenty/UNet/model.pt
+python/segmenty/UNet/saved/model.pt
+python/zdania/model.pt
