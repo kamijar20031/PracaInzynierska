@@ -8,7 +8,7 @@ services:
         condition: service_started
     restart: unless-stopped
   backend:
-    image: ghcr.io/kamijar20031/converter-backend-rocm-6-2:latest
+    image: ghcr.io/kamijar20031/converter-backend-cuda124:latest
     deploy:
       resources:
         reservations:
