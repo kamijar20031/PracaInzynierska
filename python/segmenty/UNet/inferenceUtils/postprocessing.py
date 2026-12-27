@@ -66,9 +66,9 @@ def extractElements(pred: NDArray[np.uint8],
     formulas: list[tuple[int, int, int, int]] = []
     w, h = res
     elements = ((pred != DocType.BACKGROUND.value))
-    label, _ = ndimage.label(elements,
-                                    structure=np.ones((3, 3),
-                                                      dtype=bool))
+    label, _ = ndimage.label(
+        elements,
+        structure=np.ones((3, 3), dtype=bool))
     objectsFound = ndimage.find_objects(label)
     objects = [
                (coords[1].start,

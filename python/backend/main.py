@@ -62,7 +62,7 @@ def createJob(file: UploadFile = File(...)):
 
 
 @app.get("/jobs/{jobId}")
-def getJobInfo(job_id: str):
+def getJobInfo(jobId: str):
     """
         Endpoint for getting old jobs by ID
     """

@@ -23,11 +23,24 @@ def detectTextLines(crop: Image.Image) -> list[tuple[int, int, int, int]]:
     # img = Image.fromarray(binary)
     # ran = random.random()
     # img.save(f"temp/{ran}-basic.png")
-    binary = cv2.dilate(binary, np.ones((1, 5), dtype=np.uint8), iterations=2)
-    binary = cv2.erode(binary, np.ones((3, 1), dtype=np.uint8), iterations=3)
-    binary = cv2.dilate(binary, np.ones((1, 9), dtype=np.uint8), iterations=7)
-    binary = cv2.morphologyEx(binary, cv2.MORPH_OPEN, np.ones((2, 15), dtype=np.uint8))
-    blurred: NDArray[np.float32] = cv2.GaussianBlur(binary.astype(np.float32), (0, 0), sigmaX=2, sigmaY=2)
+    binary = ndimage.binary_dilation(
+        binary,
+        structure=np.ones((1, 5), dtype=bool),
+        iterations=2)
+    binary = ndimage.binary_erosion(
+        binary,
+        structure=np.ones((3, 1), dtype=bool),
+        iterations=3)
+    binary = ndimage.binary_dilation(
+        binary,
+        structure=np.ones((1, 9), dtype=bool),
+        iterations=7)
+    binary = ndimage.binary_opening(
+        binary,
+        structure=np.ones((2, 15), dtype=bool))
+    blurred: NDArray[np.float32] = ndimage.gaussian_filter(
+        binary.astype(float),
+        sigma=2)
     binaryFromBlur: NDArray[np.bool] = blurred > 0.4
     labels, num_lines = ndimage.label(binaryFromBlur)
     dilated_labels: NDArray[np.int32] = labels.copy()
@@ -37,7 +50,9 @@ def detectTextLines(crop: Image.Image) -> list[tuple[int, int, int, int]]:
         pixels = np.count_nonzero(line)
         if pixels < 500:
             continue
-        dilated: NDArray[np.bool] = cv2.dilate(binary, np.ones((3, 3), dtype=np.uint8), iterations=3).astype(bool)
+        dilated: NDArray[np.bool] = ndimage.binary_dilation(
+                line, structure=np.ones((3, 3), dtype=bool),
+                iterations=3)
         dilated_labels[dilated & (dilated_labels == 0)] = i
     objects = ndimage.find_objects(dilated_labels)
     lines = [(coords[1].start,

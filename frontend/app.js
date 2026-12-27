@@ -1,4 +1,4 @@
-const API = "http://localhost:8000";
+const API = "https://epub.rogalrogalrogalrogal.online";
 
 const form = document.querySelector("#upload");
 const fileInput = document.querySelector("#pdf");
@@ -6,11 +6,13 @@ const submitButton = document.querySelector("#submit");
 const statusElement = document.querySelector("#status");
 const statusImg = document.querySelector("#statusImg");
 const statusMsgs = ["Jeszcze nie zaczęto procesowania", "Ładowanie pliku PDF", "Procesowanie stron", "Łączenie elementów", "Zapisywanie książki"];
-
+let startTime;
+let endTime;
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const file = fileInput.files[0];
     statusElement.innerHTML = "Wysyłanie pliku…";
+    startTime = Date.now();
     try
     {
         const formData = new FormData();
@@ -19,6 +21,7 @@ form.addEventListener("submit", async (event) => {
         const data = await response.json();
         if (!response.ok) 
             throw new Error(data.detail);
+        console.log(data)
         processJob(data.jobId);
         statusImg.innerHTML = `<img src='kitte.gif'></img>`
     }
@@ -47,6 +50,8 @@ async function processJob(jobId)
             link.innerHTML = "<button>Pobierz</button>";
             statusElement.append(document.createElement("br"), link);
             statusImg.innerHTML = "";
+            endTime = Date.now();
+            console.log(endTime-startTime);
             return;
         }
 

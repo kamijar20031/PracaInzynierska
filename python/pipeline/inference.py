@@ -16,7 +16,9 @@ import torch
 import os
 
 torch.backends.cudnn.benchmark = True
-torch.set_num_threads(os.cpu_count())
+if (cpu := os.cpu_count()) is not None:
+    torch.set_num_threads(cpu)
+
 
 def getImagesFromFile(
         inputPath: Path,
@@ -47,13 +49,12 @@ def processPage(img: Image.Image, pred: NDArray[np.uint8]) -> Page:
     page.processImage()
     return page
 
+
 class OCRPipeline:
 
     def __init__(self):
         UNetModelManager.init(UNET_MODEL)
         OCRModelManager.init(OCR_MODEL, VOCAB_FILE)
-
-
 
     def process(
             self,
@@ -67,12 +68,14 @@ class OCRPipeline:
         batchSize = 16
         pages: list[Page] = []
         imgs: list[Image.Image] = getImagesFromFile(inputPath, callback)
-        
+
         with ThreadPoolExecutor(max_workers=4) as executor:
             for i in range(0, len(imgs), batchSize):
                 batched = imgs[i:i + batchSize]
                 preds = getPredictionMasks(batched)
-                futures = [executor.submit(processPage, img, pred) for img, pred in zip(batched, preds)]
+                futures = [
+                    executor.submit(processPage, img, pred)
+                    for img, pred in zip(batched, preds)]
                 for j, future in enumerate(futures):
                     page = future.result()
                     pages.append(page)

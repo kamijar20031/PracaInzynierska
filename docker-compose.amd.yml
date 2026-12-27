@@ -1,0 +1,23 @@
+services:
+  frontend:
+    image: ghcr.io/kamijar20031/converter-frontend:latest
+    ports:
+      - "5300:80"
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
+  backend:
+    image: ghcr.io/kamijar20031/converter-backend-rocm-6-2:latest
+    environment:
+    # Can be changed to different versions, depending on the GPU
+      HSA_OVERRIDE_GFX_VERSION: "10.3.0"
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    group_add:
+      - "44"
+      - "992"
+    restart: unless-stopped
+    ports:
+      - "8000:3500"

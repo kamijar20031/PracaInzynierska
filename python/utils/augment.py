@@ -27,7 +27,8 @@ def randomNoise(image: Image.Image) -> Image.Image:
 
 def randomBlur(image: Image.Image) -> Image.Image:
     if random.random() > 0.5:
-        return image.filter(ImageFilter.GaussianBlur(radius=random.uniform(0.1, 0.5)))
+        return image.filter(ImageFilter.GaussianBlur(
+            radius=random.uniform(0.1, 0.5)))
     return image
 
 

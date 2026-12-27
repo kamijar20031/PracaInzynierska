@@ -6,7 +6,7 @@ from segmenty.UNet.consts import SIZE
 from utils.modelManager import ModelManager
 import numpy as np
 from numpy.typing import NDArray
-from threading import Lock
+
 
 def prepareImage(image: Image.Image) -> torch.Tensor:
     """
@@ -22,6 +22,7 @@ class UNetModelManager(ModelManager):
         Class that manages the UNet model
     """
     model = None
+
     @classmethod
     def init(cls, file: str) -> None:
         """
@@ -31,7 +32,7 @@ class UNetModelManager(ModelManager):
         model.to(cls.device)
         model.load_state_dict(torch.load(file, map_location=cls.device))
         model.eval()
-        model.compile()
+        # model.compile()
         cls.model = model
         print("Initialized UNet Model")
 
@@ -44,7 +45,8 @@ class UNetModelManager(ModelManager):
         for img in images:
             imgT = prepareImage(img)
             tensors.append(imgT)
-        batch = torch.cat(tensors, dim=0).to(cls.device, memory_format=torch.channels_last)
+        batch = torch.cat(tensors, dim=0).to(
+            cls.device, memory_format=torch.channels_last)
         return batch
 
     @classmethod

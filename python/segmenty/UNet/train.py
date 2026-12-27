@@ -3,8 +3,10 @@ from torch.amp import autocast, GradScaler
 from tqdm import tqdm
 import torch
 from torch.utils.data import DataLoader
-from segmenty.UNet.consts import COCO_VAL, COCO_TRAIN, epochs, lr, patience, batch_size, workers
-from utils.augment import randomNoise, randomBrightness, randomSharpen, randomBlur, randomContrast
+from segmenty.UNet.consts import (
+    COCO_VAL, COCO_TRAIN, epochs, lr, patience, batch_size, workers)
+from utils.augment import (
+    randomNoise, randomBrightness, randomSharpen, randomBlur, randomContrast)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 bestLoss = float("inf")

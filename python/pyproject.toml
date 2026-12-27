@@ -29,12 +29,78 @@ dependencies = [
     "python-multipart",
     "requests",
     "scipy",
-    "torchaudio",
-    "torchvision",
+    "sympy",
     "tqdm",
     "uvicorn",
     "xxhash",
 ]
+
+[project.optional-dependencies]
+cpu = [
+    "torch==2.5.1",
+    "torchvision==0.20.1",
+    "torchaudio==2.5.1",
+]
+
+rocm-6-2 = [
+    "torch==2.5.1+rocm6.2",
+    "torchvision==0.20.1+rocm6.2",
+    "torchaudio==2.5.1+rocm6.2",
+    "pytorch-triton-rocm==3.1.0",
+]
+
+cuda-12-4 = [
+    "torch==2.6.0+cu124",
+    "torchvision==0.21.0+cu124",
+    "torchaudio==2.6.0+cu124",
+]
+
+[tool.uv]
+conflicts = [
+    [
+        { extra = "cpu" },
+        { extra = "rocm-6-2" },
+        { extra = "cuda-12-4" },
+    ],
+]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-rocm-6-2", extra = "rocm-6-2" },
+    { index = "pytorch-cuda-12-4", extra = "cuda-12-4" },
+]
+
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-rocm-6-2", extra = "rocm-6-2" },
+    { index = "pytorch-cuda-12-4", extra = "cuda-12-4" },
+]
+
+torchaudio = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-rocm-6-2", extra = "rocm-6-2" },
+    { index = "pytorch-cuda-12-4", extra = "cuda-12-4" },
+]
+
+pytorch-triton-rocm = [
+    { index = "pytorch-rocm-6-2", extra = "rocm-6-2" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-rocm-6-2"
+url = "https://download.pytorch.org/whl/rocm6.2"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cuda-12-4"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
 
 [dependency-groups]
 dev = ["flake8", "mypy", "pytest"]
