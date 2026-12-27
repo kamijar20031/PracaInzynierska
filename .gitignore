@@ -13,7 +13,6 @@ PNG_SPLIT*
 *.pyc
 __pycache__
 *.keras
-*.pkl
 *.log
 pracaInzynierska/slowa/generacjaSlow/words.txt
 pracaInzynierska/slowa/generacjaSlow/wynik.txt
@@ -26,3 +25,4 @@ uv.lock
 python/segmenty/UNet/model.pt
 python/segmenty/UNet/saved/model.pt
 python/zdania/model.pt
+python/zdania/vocab.pkl
